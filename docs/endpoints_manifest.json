@@ -1,0 +1,2019 @@
+{
+  "total": 155,
+  "endpoints": [
+    {
+      "path": "/api/admin/cache/clear",
+      "methods": [
+        "POST"
+      ],
+      "name": "clear_cache",
+      "summary": "",
+      "description": "🗑️ Clear cache",
+      "group": "admin",
+      "operation_id": null
+    },
+    {
+      "path": "/api/admin/cache/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "cache_stats",
+      "summary": "",
+      "description": "📊 Get cache statistics",
+      "group": "admin",
+      "operation_id": null
+    },
+    {
+      "path": "/api/admin/jwt/rotate",
+      "methods": [
+        "POST"
+      ],
+      "name": "admin_rotate_jwt",
+      "summary": "",
+      "description": "",
+      "group": "admin",
+      "operation_id": null
+    },
+    {
+      "path": "/api/admin/ratelimit/config",
+      "methods": [
+        "GET"
+      ],
+      "name": "rate_limit_config",
+      "summary": "",
+      "description": "⚙️ Get rate limit configuration",
+      "group": "admin",
+      "operation_id": null
+    },
+    {
+      "path": "/api/admin/ratelimit/usage/{user_id}",
+      "methods": [
+        "GET"
+      ],
+      "name": "rate_limit_usage",
+      "summary": "",
+      "description": "📈 Get rate limit usage for user",
+      "group": "admin",
+      "operation_id": null
+    },
+    {
+      "path": "/api/automation/status",
+      "methods": [
+        "GET"
+      ],
+      "name": "automation_status",
+      "summary": "",
+      "description": "Podsumowanie automatycznych narzędzi i fast path.",
+      "group": "automation",
+      "operation_id": null
+    },
+    {
+      "path": "/api/autoroute/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_route",
+      "summary": "",
+      "description": "🎯 Analizuje input użytkownika i zwraca najlepszy endpoint\n\nUsage z frontu:\n```javascript\nconst result = await fetch('/api/autoroute/analyze', {\n    method: 'POST',\n    body: JSON.stringify({\n        user_input: \"sprawdź pogodę w Warszawie\",\n        context: { hour: 14, recent_categories: [\"research\"] }\n    })\n});\n```",
+      "group": "autoroute",
+      "operation_id": null
+    },
+    {
+      "path": "/api/autoroute/endpoints",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_available_endpoints",
+      "summary": "",
+      "description": "📋 Zwraca mapę wszystkich dostępnych endpointów dla frontu\n\nPrzydatne do generowania UI, podpowiedzi, itp.",
+      "group": "autoroute",
+      "operation_id": null
+    },
+    {
+      "path": "/api/autoroute/execute",
+      "methods": [
+        "POST"
+      ],
+      "name": "execute_route",
+      "summary": "",
+      "description": "⚡ Analizuje input I AUTOMATYCZNIE WYKONUJE odpowiedni endpoint\n\nTo jest główna funkcja dla frontu - one-click routing!",
+      "group": "autoroute",
+      "operation_id": null
+    },
+    {
+      "path": "/api/autoroute/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_routing_stats",
+      "summary": "",
+      "description": "📊 Statystyki routingu dla dashboardu admina",
+      "group": "autoroute",
+      "operation_id": null
+    },
+    {
+      "path": "/api/batch/metrics",
+      "methods": [
+        "GET"
+      ],
+      "name": "batch_metrics_endpoint",
+      "summary": "Pobiera metryki procesora wsadowego",
+      "description": "Pobiera metryki i statystyki procesora wsadowego\n\nReturns:\n    Metryki procesora wsadowego",
+      "group": "batch",
+      "operation_id": null
+    },
+    {
+      "path": "/api/batch/process",
+      "methods": [
+        "POST"
+      ],
+      "name": "batch_process_endpoint",
+      "summary": "Wykonuje wsadowe przetwarzanie zapytań LLM",
+      "description": "Wykonuje wsadowe przetwarzanie wielu zapytań LLM jednocześnie\n\nArgs:\n    data: Zawiera:\n        - messages_list: Lista list wiadomości (każda lista to wiadomości dla jednego wywołania LLM)\n        - params_list: (opcjonalne) Lista parametrów dla każdego wywołania\n        \nReturns:\n    Lista odpowiedzi LLM",
+      "group": "batch",
+      "operation_id": null
+    },
+    {
+      "path": "/api/batch/shutdown",
+      "methods": [
+        "POST"
+      ],
+      "name": "batch_shutdown_endpoint",
+      "summary": "Zatrzymuje procesor wsadowy",
+      "description": "Zatrzymuje procesor wsadowy\n\nReturns:\n    Status operacji",
+      "group": "batch",
+      "operation_id": null
+    },
+    {
+      "path": "/api/batch/submit",
+      "methods": [
+        "POST"
+      ],
+      "name": "batch_submit_endpoint",
+      "summary": "Dodaje pojedyncze zapytanie do wsadowego przetwarzania",
+      "description": "Dodaje pojedyncze zapytanie do wsadowego przetwarzania\n\nArgs:\n    data: Zawiera:\n        - messages: Lista wiadomości dla LLM\n        - params: (opcjonalne) Parametry dla LLM\n        - priority: (opcjonalne) Priorytet zapytania\n        - request_id: (opcjonalne) Identyfikator zapytania\n        \nReturns:\n    Odpowiedź LLM",
+      "group": "batch",
+      "operation_id": null
+    },
+    {
+      "path": "/api/captcha/balance",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_balance",
+      "summary": "",
+      "description": "Sprawdź saldo 2captcha",
+      "group": "captcha",
+      "operation_id": null
+    },
+    {
+      "path": "/api/captcha/solve",
+      "methods": [
+        "POST"
+      ],
+      "name": "solve_captcha",
+      "summary": "",
+      "description": "Rozwiąż captcha przez 2captcha API",
+      "group": "captcha",
+      "operation_id": null
+    },
+    {
+      "path": "/api/chat/assistant",
+      "methods": [
+        "POST"
+      ],
+      "name": "chat_assistant",
+      "summary": "",
+      "description": "",
+      "group": "chat",
+      "operation_id": null
+    },
+    {
+      "path": "/api/chat/assistant/stream",
+      "methods": [
+        "POST"
+      ],
+      "name": "chat_assistant_stream",
+      "summary": "",
+      "description": "",
+      "group": "chat",
+      "operation_id": null
+    },
+    {
+      "path": "/api/chat/auto",
+      "methods": [
+        "POST"
+      ],
+      "name": "force_auto_learn",
+      "summary": "",
+      "description": "",
+      "group": "chat",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/deps/install",
+      "methods": [
+        "POST"
+      ],
+      "name": "deps_install",
+      "summary": "",
+      "description": "📦 Install dependencies\n\nWymaga confirm=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/docker/build",
+      "methods": [
+        "POST"
+      ],
+      "name": "docker_build",
+      "summary": "",
+      "description": "🐳 Build Docker image\n\nWymaga confirm=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/docker/run",
+      "methods": [
+        "POST"
+      ],
+      "name": "docker_run",
+      "summary": "",
+      "description": "🚀 Run Docker container\n\nWymaga confirm=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/exec",
+      "methods": [
+        "POST"
+      ],
+      "name": "exec_command",
+      "summary": "",
+      "description": "🔧 Execute shell command\n\nWymaga confirm=True dla bezpieczeństwa!\nUżyj dry_run=True dla preview.",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/format",
+      "methods": [
+        "POST"
+      ],
+      "name": "format_code",
+      "summary": "",
+      "description": "💅 Format code\n\nWymaga confirm=True jeśli check=False!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/git",
+      "methods": [
+        "POST"
+      ],
+      "name": "git",
+      "summary": "",
+      "description": "🔀 Git operations\n\nWymaga confirm=True dla destructive ops (commit, push)!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/init",
+      "methods": [
+        "POST"
+      ],
+      "name": "project_init",
+      "summary": "",
+      "description": "🆕 Initialize new project\n\nCreates: src/, tests/, README.md, pyproject.toml/package.json",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/lint",
+      "methods": [
+        "POST"
+      ],
+      "name": "lint",
+      "summary": "",
+      "description": "✨ Lint code\n\nWymaga confirm=True jeśli fix=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/plan",
+      "methods": [
+        "POST"
+      ],
+      "name": "plan",
+      "summary": "",
+      "description": "📋 Plan project steps\n\nZwraca rekomendowane kroki dla projektu",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/read",
+      "methods": [
+        "GET"
+      ],
+      "name": "read_file",
+      "summary": "",
+      "description": "📖 Read file",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/snapshot",
+      "methods": [
+        "GET"
+      ],
+      "name": "snapshot",
+      "summary": "",
+      "description": "📊 System snapshot - dostępne narzędzia\n\nZwraca informacje o dostępnych narzędziach programistycznych",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/test",
+      "methods": [
+        "POST"
+      ],
+      "name": "test",
+      "summary": "",
+      "description": "🧪 Run tests\n\nWymaga confirm=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/tree",
+      "methods": [
+        "GET"
+      ],
+      "name": "read_tree",
+      "summary": "",
+      "description": "🌳 Read project tree",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/code/write",
+      "methods": [
+        "POST"
+      ],
+      "name": "write_file",
+      "summary": "",
+      "description": "📝 Write file\n\nWymaga confirm=True!",
+      "group": "code",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/nlp/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "nlp_advanced_analysis",
+      "summary": "",
+      "description": "🔍 ZAAWANSOWANA ANALIZA NLP\n\nKompleksowa analiza tekstu z wykorzystaniem spaCy (pl_core_news_sm):\n- NER (Named Entity Recognition): osoby, organizacje, lokalizacje, daty\n- Keywords extraction: najważniejsze słowa kluczowe\n- Sentiment analysis: pozytywny/negatywny/neutralny\n- POS tagging: części mowy\n- Dependency parsing: relacje syntaktyczne\n- Phrase extraction: wydobycie fraz\n\n**Zwraca:**\n- entities: Lista encji z typami (PERSON, ORG, LOC, DATE, etc.)\n- keywords: Słowa kluczowe z wagami\n- sentiment: {score, label, confidence}\n- pos_tags: Części mowy\n- dependencies: Relacje syntaktyczne (jeśli włączone)\n- phrases: Wydobyte frazy",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/proactive/suggestions",
+      "methods": [
+        "POST"
+      ],
+      "name": "generate_proactive_suggestions",
+      "summary": "",
+      "description": "💡 PROAKTYWNE SUGESTIE\n\nGeneruje inteligentne sugestie na podstawie:\n- Analizy kontekstu konwersacji\n- Wzorców użytkownika\n- Tematów i intencji\n- Predykcji potrzeb\n\n**Zwraca:**\n- suggestions: Lista sugestii z confidence score\n- context_analysis: Analiza kontekstu (tematy, intencje, sentiment)\n- next_probable_questions: Przewidywane pytania",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/process",
+      "methods": [
+        "POST"
+      ],
+      "name": "cognitive_process",
+      "summary": "",
+      "description": "🧠 PEŁNE PRZETWARZANIE KOGNITYWNE\n\nOrkiestracja wszystkich 5 systemów kognitywnych:\n1. Self-Reflection - dynamiczna refleksja\n2. Knowledge Compression - kompresja wiedzy\n3. Multi-Agent Orchestrator - wieloagentowe myślenie (Analityk, Kreatywny, Pragmatyczny, Krytyczny, Syntetyczny)\n4. Future Predictor - przewidywanie kontekstu\n5. Inner Language - wewnętrzny język semantyczny\n\n**Tryby:**\n- BASIC: Podstawowe przetwarzanie\n- ENHANCED: Z refleksją i kompresją\n- ADVANCED: Wszystkie systemy\n- PREDICTIVE: Z predykcją przyszłości\n- MULTI_AGENT: Z orkiestracją agentów\n- FULL_COGNITIVE: Wszystkie systemy aktywne\n\n**Zwraca:**\n- primary_response: Główna odpowiedź\n- reflection_insights: Insights z refleksji\n- agent_perspectives: Perspektywy agentów (jeśli multi-agent)\n- future_predictions: Predykcje (jeśli predictive)\n- compressed_knowledge: Skompresowana wiedza\n- inner_thought: Wewnętrzna myśl AI\n- confidence_score, originality_score: Metryki",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/psychology/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_emotional_state",
+      "summary": "",
+      "description": "🧠 ANALIZA EMOCJONALNA\n\nZaawansowana analiza psychologiczna wiadomości:\n- Podstawowe emocje (Plutchik's wheel: joy, trust, fear, surprise, sadness, disgust, anger, anticipation)\n- PAD model: valence (pozytywna-negatywna), arousal (pobudzenie), dominance\n- Sentiment analysis\n- Mood tracking\n\n**Zwraca:**\n- emotions: Słownik emocji z intensywnością (0.0-1.0)\n- valence, arousal, dominance: PAD scores\n- mood: Długoterminowy nastrój\n- sentiment: Sentiment analysis",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/psychology/state/{user_id}",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_psychology_state",
+      "summary": "",
+      "description": "📊 STAN PSYCHOLOGICZNY AI\n\nPobiera aktualny stan emocjonalny AI dla danego użytkownika",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/reflect",
+      "methods": [
+        "POST"
+      ],
+      "name": "self_reflect",
+      "summary": "",
+      "description": "🔄 DYNAMICZNA REKURENCJA UMYSŁOWA\n\nAI ocenia swoją odpowiedź i poprawia ją przez wielopoziomową refleksję:\n- SURFACE: Podstawowa ewaluacja (faktyczność, jasność)\n- MEDIUM: Logika, kompletność, kontekst, błędy\n- DEEP: Kognitywna + pragmatyczna + meta + epistemologiczna analiza\n- PROFOUND: Filozoficzna refleksja (ontologia, aksjologia, hermeneutyka)\n- TRANSCENDENT: Przekroczenie granic myśli, transformacja\n\n**Zwraca:**\n- improved_response: Poprawiona odpowiedź\n- meta_commentary: Meta-komentarz o procesie myślenia\n- reflection_score: Jakość refleksji (0.0-1.0)\n- insights_gained: Lista nauk z procesu\n- corrections_made: Lista konkretnych poprawek",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/reflection/summary",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_reflection_summary",
+      "summary": "",
+      "description": "📊 PODSUMOWANIE REFLEKSJI\n\nZwraca statystyki wszystkich procesów refleksji:\n- Total reflections, average score, cycle time\n- Depth distribution\n- Total insights & corrections\n- Meta-patterns",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/semantic/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "semantic_analysis",
+      "summary": "",
+      "description": "🧬 ANALIZA SEMANTYCZNA\n\nZaawansowana analiza semantyczna tekstu:\n- Embeddingi (sentence-transformers)\n- Ekstrakcja konceptów\n- Identyfikacja relacji\n- Podobieństwo semantyczne (jeśli compare_with)\n\n**Zwraca:**\n- embedding: Wektor semantyczny (768 wymiarów)\n- concepts: Wydobyte koncepty\n- relations: Relacje między konceptami\n- similarity: Podobieństwo (jeśli compare_with)",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/status",
+      "methods": [
+        "GET"
+      ],
+      "name": "cognitive_status",
+      "summary": "",
+      "description": "📊 STATUS SYSTEMÓW KOGNITYWNYCH\n\nZwraca status wszystkich zaawansowanych systemów",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/cognitive/tools/list",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_cognitive_tools",
+      "summary": "",
+      "description": "🛠️ LISTA NARZĘDZI KOGNITYWNYCH\n\nZwraca listę wszystkich dostępnych narzędzi z tools_registry",
+      "group": "cognitive",
+      "operation_id": null
+    },
+    {
+      "path": "/api/endpoints/list",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_endpoints",
+      "summary": "",
+      "description": "Lista wszystkich endpointów API",
+      "group": "endpoints",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/categories",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_fashion_categories",
+      "summary": "Pobiera dostępne kategorie mody",
+      "description": "Pobiera listę dostępnych kategorii mody.\n\nReturns:\n    Lista kategorii modowych",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/detect-brand",
+      "methods": [
+        "POST"
+      ],
+      "name": "detect_brand",
+      "summary": "Rozpoznaje markę z obrazu",
+      "description": "Rozpoznaje markę modową z przesłanego obrazu.\n\nArgs:\n    request: Zawiera description (opcjonalne), user_id\n    image: Przesłany obraz do analizy\n    \nReturns:\n    Rozpoznaną markę z prawdopodobieństwem",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/forecast-trends",
+      "methods": [
+        "POST"
+      ],
+      "name": "forecast_trends",
+      "summary": "Prognozuje trendy modowe",
+      "description": "Prognozuje trendy modowe dla danej kategorii i okresu.\n\nArgs:\n    request: Zawiera category, timeframe, region, user_id\n    \nReturns:\n    Prognozy trendów z poziomem pewności",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/generate-outfit",
+      "methods": [
+        "POST"
+      ],
+      "name": "generate_outfit",
+      "summary": "Generuje stylizację na podstawie okazji i pogody",
+      "description": "Generuje stylizację na podstawie okazji, pogody i preferencji stylu.\n\nArgs:\n    request: Zawiera occasion, weather, style_preferences, user_id\n    \nReturns:\n    Pełną stylizację z rekomendacjami",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/occasions",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_occasions",
+      "summary": "Pobiera dostępne okazje",
+      "description": "Pobiera listę dostępnych okazji do stylizacji.\n\nReturns:\n    Lista okazji",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_fashion_stats",
+      "summary": "Pobiera statystyki AI Fashion",
+      "description": "Pobiera statystyki użycia AI Fashion Manager.\n\nReturns:\n    Statystyki systemu mody",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/fashion/weather-types",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_weather_types",
+      "summary": "Pobiera typy pogody",
+      "description": "Pobiera listę typów pogody do stylizacji.\n\nReturns:\n    Lista typów pogody",
+      "group": "fashion",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ff/proxy",
+      "methods": [
+        "POST"
+      ],
+      "name": "proxy",
+      "summary": "",
+      "description": "",
+      "group": "ff",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_file",
+      "summary": "",
+      "description": "🔍 Analyze uploaded file\n\nExtract text, metadata, dimensions, etc.",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/batch/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "batch_analyze",
+      "summary": "",
+      "description": "🔍 Batch analyze multiple files",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/delete",
+      "methods": [
+        "POST"
+      ],
+      "name": "delete_file",
+      "summary": "",
+      "description": "🗑️ Delete file",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/download",
+      "methods": [
+        "GET"
+      ],
+      "name": "download_file",
+      "summary": "",
+      "description": "📥 Download file by ID",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/list",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_files",
+      "summary": "",
+      "description": "📋 List all uploaded files",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "files_stats",
+      "summary": "",
+      "description": "📊 Files statistics",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/thumb/{tenant}/{day}/{name}",
+      "methods": [
+        "GET"
+      ],
+      "name": "thumb",
+      "summary": "",
+      "description": "",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/upload",
+      "methods": [
+        "POST"
+      ],
+      "name": "upload",
+      "summary": "",
+      "description": "",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/upload",
+      "methods": [
+        "POST"
+      ],
+      "name": "upload_file",
+      "summary": "",
+      "description": "📤 Upload file (multipart/form-data)\n\nSupports: PDF, images, ZIP, text files, video, audio, code files\nMax size: 50MB",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/upload/base64",
+      "methods": [
+        "POST"
+      ],
+      "name": "upload_base64",
+      "summary": "",
+      "description": "📤 Upload file (base64 encoded)\n\nFor frontend that sends files as base64",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/files/{tenant}/{day}/{name}",
+      "methods": [
+        "GET"
+      ],
+      "name": "download",
+      "summary": "",
+      "description": "",
+      "group": "files",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/exploit/sqli",
+      "methods": [
+        "POST"
+      ],
+      "name": "sql_injection_scanner",
+      "summary": "",
+      "description": "💉 SQL Injection Tester - test parametrów na SQLi",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/exploits/list",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_exploit_modules",
+      "summary": "",
+      "description": "🎯 Lista dostępnych modułów exploitów",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/recon/domain",
+      "methods": [
+        "POST"
+      ],
+      "name": "domain_reconnaissance",
+      "summary": "",
+      "description": "🕵️ Domain Reconnaissance - zbieraj intel o domenie",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/scan/ports",
+      "methods": [
+        "POST"
+      ],
+      "name": "network_scan",
+      "summary": "",
+      "description": "🔍 Port Scanner - skanuj porty na targecie",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/scan/vulnerabilities",
+      "methods": [
+        "POST"
+      ],
+      "name": "vulnerability_scanner",
+      "summary": "",
+      "description": "🔐 Vulnerability Scanner - szukaj podatności",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/hacker/tools/status",
+      "methods": [
+        "GET"
+      ],
+      "name": "hacker_tools_status",
+      "summary": "",
+      "description": "🛠️ Status narzędzi hackingowych",
+      "group": "hacker",
+      "operation_id": null
+    },
+    {
+      "path": "/api/image/file/{tenant}/{name}",
+      "methods": [
+        "GET"
+      ],
+      "name": "image_file",
+      "summary": "",
+      "description": "",
+      "group": "image",
+      "operation_id": null
+    },
+    {
+      "path": "/api/image/generate",
+      "methods": [
+        "POST"
+      ],
+      "name": "generate",
+      "summary": "",
+      "description": "",
+      "group": "image",
+      "operation_id": null
+    },
+    {
+      "path": "/api/internal/ui",
+      "methods": [
+        "GET"
+      ],
+      "name": "ui_info",
+      "summary": "",
+      "description": "Return manifest and optionally token for UI. Token is returned only if env UI_EXPOSE_TOKEN=1 or request is local.",
+      "group": "internal",
+      "operation_id": null
+    },
+    {
+      "path": "/api/internal/ui_token",
+      "methods": [
+        "GET"
+      ],
+      "name": "ui_token",
+      "summary": "",
+      "description": "Return the AUTH_TOKEN only if UI_EXPOSE_TOKEN=1 or request is local.",
+      "group": "internal",
+      "operation_id": null
+    },
+    {
+      "path": "/api/lang/detect",
+      "methods": [
+        "POST"
+      ],
+      "name": "detect",
+      "summary": "",
+      "description": "",
+      "group": "lang",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/add",
+      "methods": [
+        "POST"
+      ],
+      "name": "add",
+      "summary": "",
+      "description": "",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/export",
+      "methods": [
+        "GET"
+      ],
+      "name": "export",
+      "summary": "",
+      "description": "",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/import",
+      "methods": [
+        "POST"
+      ],
+      "name": "import_",
+      "summary": "",
+      "description": "",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/optimize",
+      "methods": [
+        "POST"
+      ],
+      "name": "optimize",
+      "summary": "",
+      "description": "",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/search",
+      "methods": [
+        "POST"
+      ],
+      "name": "search",
+      "summary": "",
+      "description": "",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/memory/status",
+      "methods": [
+        "GET"
+      ],
+      "name": "status",
+      "summary": "",
+      "description": "Status systemu pamięci",
+      "group": "memory",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ml/model-info",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_model_info",
+      "summary": "Informacje o modelu ML",
+      "description": "Pobiera informacje o aktualnym modelu ML.\n\nReturns:\n    Model architecture, features, performance",
+      "group": "ml",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ml/predict-suggestions",
+      "methods": [
+        "POST"
+      ],
+      "name": "predict_suggestions",
+      "summary": "Przewiduje sugestie ML (95% accuracy)",
+      "description": "Przewiduje proaktywne sugestie używając Machine Learning.\nTrafność: 80% → 95% dzięki sklearn/pytorch.\n\nArgs:\n    request: user_id, message, conversation_history, max_suggestions\n    \nReturns:\n    ML-predicted suggestions z wysoką trafnością",
+      "group": "ml",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ml/record-feedback",
+      "methods": [
+        "POST"
+      ],
+      "name": "record_feedback",
+      "summary": "Zapisuje feedback dla ML model",
+      "description": "Zapisuje feedback użytkownika dla poprawy modelu ML.\nDane uczące dla sklearn/pytorch.\n\nArgs:\n    request: feedback data z user interaction\n    \nReturns:\n    Potwierdzenie zapisania feedback",
+      "group": "ml",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ml/retrain",
+      "methods": [
+        "POST"
+      ],
+      "name": "retrain_model",
+      "summary": "Retrenuje model ML",
+      "description": "Inicjuje retrening modelu ML na nowych danych.\n\nReturns:\n    Status retrainingu",
+      "group": "ml",
+      "operation_id": null
+    },
+    {
+      "path": "/api/ml/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_stats",
+      "summary": "Pobiera statystyki ML model",
+      "description": "Pobiera statystyki modelu Machine Learning.\n\nReturns:\n    Accuracy, training data size, model metrics",
+      "group": "ml",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_text",
+      "summary": "",
+      "description": "Przeprowadza kompleksową analizę NLP pojedynczego tekstu\n\n- **text**: Tekst do analizy (1-10000 znaków)\n- **use_cache**: Czy używać cache'a (domyślnie True)",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/batch-analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "batch_analyze_texts",
+      "summary": "",
+      "description": "Przeprowadza analizę NLP dla wielu tekstów wsadowo\n\n- **texts**: Lista tekstów (1-50 tekstów)\n- **batch_size**: Rozmiar wsadu (1-20)",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/entities",
+      "methods": [
+        "POST"
+      ],
+      "name": "extract_entities",
+      "summary": "",
+      "description": "Ekstrahuje encje nazwane z tekstu\n\n- **text**: Tekst do analizy\n- **use_cache**: Czy używać cache'a",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/extract-topics",
+      "methods": [
+        "POST"
+      ],
+      "name": "extract_topics",
+      "summary": "",
+      "description": "Ekstrahuje tematy z kolekcji tekstów\n\n- **texts**: Lista tekstów (1-100 tekstów)\n- **num_topics**: Liczba tematów do ekstrakcji (1-20)",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/key-phrases",
+      "methods": [
+        "POST"
+      ],
+      "name": "extract_key_phrases",
+      "summary": "",
+      "description": "Ekstrahuje frazy kluczowe z tekstu\n\n- **text**: Tekst do analizy\n- **use_cache**: Czy używać cache'a",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/readability",
+      "methods": [
+        "POST"
+      ],
+      "name": "calculate_readability",
+      "summary": "",
+      "description": "Oblicza ocenę czytelności tekstu\n\n- **text**: Tekst do analizy\n- **use_cache**: Czy używać cache'a",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/sentiment",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_sentiment",
+      "summary": "",
+      "description": "Analizuje sentyment tekstu\n\n- **text**: Tekst do analizy\n- **use_cache**: Czy używać cache'a",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/nlp/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_nlp_stats",
+      "summary": "",
+      "description": "Zwraca statystyki procesora NLP\n\n- Statystyki użycia, wydajności i modeli językowych",
+      "group": "nlp",
+      "operation_id": null
+    },
+    {
+      "path": "/api/prometheus/health",
+      "methods": [
+        "GET"
+      ],
+      "name": "health_check",
+      "summary": "",
+      "description": "Health check dla Prometheus",
+      "group": "prometheus",
+      "operation_id": null
+    },
+    {
+      "path": "/api/prometheus/metrics",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_prometheus_metrics",
+      "summary": "",
+      "description": "Endpoint dla Prometheus - metryki w formacie tekstowym",
+      "group": "prometheus",
+      "operation_id": null
+    },
+    {
+      "path": "/api/prometheus/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_stats",
+      "summary": "",
+      "description": "Statystyki w formacie JSON",
+      "group": "prometheus",
+      "operation_id": null
+    },
+    {
+      "path": "/api/psyche",
+      "methods": [
+        "POST"
+      ],
+      "name": "psyche_analyze",
+      "summary": "Analiza wiadomości i aktualizacja stanu",
+      "description": "",
+      "group": "psyche",
+      "operation_id": null
+    },
+    {
+      "path": "/api/psyche/history",
+      "methods": [
+        "GET"
+      ],
+      "name": "psyche_history",
+      "summary": "Ostatnie wiadomości",
+      "description": "",
+      "group": "psyche",
+      "operation_id": null
+    },
+    {
+      "path": "/api/psyche/reset",
+      "methods": [
+        "POST"
+      ],
+      "name": "psyche_reset",
+      "summary": "Reset stanu",
+      "description": "",
+      "group": "psyche",
+      "operation_id": null
+    },
+    {
+      "path": "/api/psyche/state",
+      "methods": [
+        "GET"
+      ],
+      "name": "psyche_state",
+      "summary": "Pobierz bieżący stan",
+      "description": "",
+      "group": "psyche",
+      "operation_id": null
+    },
+    {
+      "path": "/api/psyche/state",
+      "methods": [
+        "POST"
+      ],
+      "name": "psyche_state_set",
+      "summary": "Ustaw stan",
+      "description": "",
+      "group": "psyche",
+      "operation_id": null
+    },
+    {
+      "path": "/api/research/autonauka",
+      "methods": [
+        "POST"
+      ],
+      "name": "run_autonauka",
+      "summary": "",
+      "description": "🧠 AUTO-NAUKA Z WEB RESEARCH\n\nPełna pipeline:\n1. Wyszukiwanie w wielu źródłach (DDG, Wiki, SERPAPI, arXiv, S2)\n2. Scraping treści (Firecrawl lub fallback)\n3. Analiza semantyczna i embedding\n4. Generowanie odpowiedzi przez LLM\n5. Opcjonalnie: zapis do LTM\n\n**Przykład:**\n```json\n{\n  \"query\": \"Wyjaśnij teorię strun\",\n  \"topk\": 8,\n  \"user_id\": \"user123\",\n  \"save_to_ltm\": true\n}\n```",
+      "group": "research",
+      "operation_id": null
+    },
+    {
+      "path": "/api/research/search",
+      "methods": [
+        "POST"
+      ],
+      "name": "web_search",
+      "summary": "",
+      "description": "🌐 OGÓLNE WYSZUKIWANIE W INTERNECIE\n\nPrzeszukuje wiele źródeł:\n- DuckDuckGo (zawsze)\n- Wikipedia (zawsze)\n- SERPAPI/Google (jeśli klucz API)\n- arXiv (tryb full/grounded)\n- Semantic Scholar (tryb full/grounded)\n\n**Przykład:**\n```json\n{\n  \"query\": \"czym jest kwantowa superpozycja\",\n  \"topk\": 5,\n  \"mode\": \"full\"\n}\n```",
+      "group": "research",
+      "operation_id": null
+    },
+    {
+      "path": "/api/research/sources",
+      "methods": [
+        "GET"
+      ],
+      "name": "available_sources",
+      "summary": "",
+      "description": "📚 LISTA DOSTĘPNYCH ŹRÓDEŁ\n\nZwraca informacje o dostępnych źródłach danych i ich statusie.",
+      "group": "research",
+      "operation_id": null
+    },
+    {
+      "path": "/api/research/test",
+      "methods": [
+        "GET"
+      ],
+      "name": "test_research",
+      "summary": "",
+      "description": "🧪 TEST WEB SEARCH\n\nTestuje czy research działa poprawnie.",
+      "group": "research",
+      "operation_id": null
+    },
+    {
+      "path": "/api/search/compare",
+      "methods": [
+        "POST"
+      ],
+      "name": "compare_methods",
+      "summary": "",
+      "description": "🔬 PORÓWNANIE METOD WYSZUKIWANIA\n\nWykonuje wyszukiwanie wszystkimi 3 metodami oddzielnie\ni pokazuje różnice w wynikach.",
+      "group": "search",
+      "operation_id": null
+    },
+    {
+      "path": "/api/search/hybrid",
+      "methods": [
+        "POST"
+      ],
+      "name": "hybrid_search",
+      "summary": "",
+      "description": "🔥 ZAAWANSOWANE WYSZUKIWANIE HYBRYDOWE 🔥\n\nŁączy 3 metody:\n- FTS5 Full-Text Search (40%)\n- Semantic Vector Search (35%)\n- Fuzzy String Matching (25%)\n\nZwraca najlepsze wyniki z breakdown score'ów i timestamp.",
+      "group": "search",
+      "operation_id": null
+    },
+    {
+      "path": "/api/search/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "search_stats",
+      "summary": "",
+      "description": "Statystyki pamięci użytkownika",
+      "group": "search",
+      "operation_id": null
+    },
+    {
+      "path": "/api/search/test",
+      "methods": [
+        "GET"
+      ],
+      "name": "test_search",
+      "summary": "",
+      "description": "Quick test endpoint - GET request dla łatwego testowania\n\nExample: /api/search/test?q=python&limit=10",
+      "group": "search",
+      "operation_id": null
+    },
+    {
+      "path": "/api/search/widget",
+      "methods": [
+        "GET"
+      ],
+      "name": "search_widget",
+      "summary": "",
+      "description": "🎨 FRONTEND WIDGET - Interaktywny interfejs do testowania hybrid search",
+      "group": "search",
+      "operation_id": null
+    },
+    {
+      "path": "/api/stt/file/{tenant}/{name}",
+      "methods": [
+        "GET"
+      ],
+      "name": "stt_file",
+      "summary": "",
+      "description": "",
+      "group": "stt",
+      "operation_id": null
+    },
+    {
+      "path": "/api/stt/providers",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_stt_providers",
+      "summary": "",
+      "description": "Lista dostępnych providerów STT",
+      "group": "stt",
+      "operation_id": null
+    },
+    {
+      "path": "/api/stt/transcribe",
+      "methods": [
+        "POST"
+      ],
+      "name": "transcribe",
+      "summary": "",
+      "description": "",
+      "group": "stt",
+      "operation_id": null
+    },
+    {
+      "path": "/api/stt/transcribe",
+      "methods": [
+        "POST"
+      ],
+      "name": "transcribe_audio",
+      "summary": "",
+      "description": "Zamień audio na tekst (Speech-to-Text)\n\nWspierane formaty: mp3, wav, m4a, webm, ogg\nMax size: 25MB",
+      "group": "stt",
+      "operation_id": null
+    },
+    {
+      "path": "/api/suggestions/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_message",
+      "summary": "Analizuje wiadomość bez generowania sugestii",
+      "description": "Analizuje wiadomość bez generowania sugestii.\n\nArgs:\n    data: Zawiera:\n        - user_id: ID użytkownika\n        - message: Wiadomość użytkownika\n        \nReturns:\n    Wyniki analizy",
+      "group": "suggestions",
+      "operation_id": null
+    },
+    {
+      "path": "/api/suggestions/generate",
+      "methods": [
+        "POST"
+      ],
+      "name": "generate_suggestions",
+      "summary": "Generuje proaktywne sugestie dla wiadomości",
+      "description": "Generuje proaktywne sugestie dla wiadomości użytkownika.\n\nArgs:\n    data: Zawiera:\n        - user_id: ID użytkownika\n        - message: Wiadomość użytkownika\n        - conversation_history: (opcjonalne) Historia konwersacji\n        - last_ai_response: (opcjonalne) Ostatnia odpowiedź AI\n        - force: (opcjonalne) Wymuś sugestię\n        \nReturns:\n    Lista sugestii",
+      "group": "suggestions",
+      "operation_id": null
+    },
+    {
+      "path": "/api/suggestions/inject",
+      "methods": [
+        "POST"
+      ],
+      "name": "inject_suggestions",
+      "summary": "Dodaje sugestie do promptu",
+      "description": "Dodaje sugestie do promptu systemowego.\n\nArgs:\n    data: Zawiera:\n        - base_prompt: Bazowy prompt systemowy\n        - suggestions: Lista sugestii\n        \nReturns:\n    Prompt z dodanymi sugestiami",
+      "group": "suggestions",
+      "operation_id": null
+    },
+    {
+      "path": "/api/suggestions/stats",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_stats",
+      "summary": "Pobiera statystyki sugestii",
+      "description": "Pobiera statystyki generowania sugestii.\n\nReturns:\n    Statystyki sugestii",
+      "group": "suggestions",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/attractions/{city}",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_attractions",
+      "summary": "",
+      "description": "🏛️ Szybki dostęp do atrakcji",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/geocode",
+      "methods": [
+        "GET"
+      ],
+      "name": "geocode_city",
+      "summary": "",
+      "description": "📍 Pobierz współrzędne geograficzne miasta\n\nUżywa OpenTripMap API do geocodingu\n\nPrzykład:\n```\nGET /api/travel/geocode?city=Gdańsk\n```\n\nZwraca:\n```json\n{\n    \"ok\": true,\n    \"city\": \"Gdańsk\",\n    \"coordinates\": {\n        \"lat\": 54.352,\n        \"lon\": 18.646\n    }\n}\n```",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/hotels/{city}",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_hotels",
+      "summary": "",
+      "description": "🏨 Szybki dostęp do hoteli",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/restaurants/{city}",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_restaurants",
+      "summary": "",
+      "description": "🍽️ Szybki dostęp do restauracji",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/search",
+      "methods": [
+        "GET"
+      ],
+      "name": "search_travel",
+      "summary": "",
+      "description": "🗺️ Wyszukaj miejsca w mieście\n\nParametry:\n- city: nazwa miasta (np. \"Warszawa\", \"Kraków\")\n- what: co szukamy\n  - \"attractions\" - atrakcje turystyczne\n  - \"hotels\" - hotele\n  - \"restaurants\" - restauracje i kawiarnie\n\nŹródła:\n- OpenTripMap API (geocoding)\n- SERPAPI Google Maps (hotele, atrakcje)\n- Overpass API / OpenStreetMap (restauracje)\n\nPrzykład:\n```\nGET /api/travel/search?city=Kraków&what=restaurants\n```",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/travel/trip-plan",
+      "methods": [
+        "GET"
+      ],
+      "name": "plan_trip",
+      "summary": "",
+      "description": "🗓️ Zaplanuj wycieczkę (AI-powered)\n\nGeneruje plan wycieczki bazując na:\n- Długość pobytu (dni)\n- Zainteresowania\n- Dostępne atrakcje\n\nPrzykład:\n```\nGET /api/travel/trip-plan?city=Kraków&days=2&interests=culture,food\n```",
+      "group": "travel",
+      "operation_id": null
+    },
+    {
+      "path": "/api/tts/speak",
+      "methods": [
+        "POST"
+      ],
+      "name": "speak",
+      "summary": "",
+      "description": "Generuje audio z tekstu\n\nBody:\n    {\n        \"text\": \"Tekst do wypowiedzenia\",\n        \"voice\": \"rachel\"  // opcjonalnie: rachel, antoni, adam, bella\n    }\n\nReturns:\n    audio/mpeg (MP3)",
+      "group": "tts",
+      "operation_id": null
+    },
+    {
+      "path": "/api/tts/voices",
+      "methods": [
+        "GET"
+      ],
+      "name": "list_voices",
+      "summary": "",
+      "description": "Lista dostępnych głosów",
+      "group": "tts",
+      "operation_id": null
+    },
+    {
+      "path": "/api/vision/describe",
+      "methods": [
+        "POST"
+      ],
+      "name": "describe",
+      "summary": "",
+      "description": "",
+      "group": "vision",
+      "operation_id": null
+    },
+    {
+      "path": "/api/vision/ocr",
+      "methods": [
+        "POST"
+      ],
+      "name": "ocr",
+      "summary": "",
+      "description": "",
+      "group": "vision",
+      "operation_id": null
+    },
+    {
+      "path": "/api/voice/file/{tenant}/{name}",
+      "methods": [
+        "GET"
+      ],
+      "name": "voice_file",
+      "summary": "",
+      "description": "",
+      "group": "voice",
+      "operation_id": null
+    },
+    {
+      "path": "/api/voice/tts",
+      "methods": [
+        "POST"
+      ],
+      "name": "tts",
+      "summary": "",
+      "description": "",
+      "group": "voice",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/article/masterpiece",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_masterpiece_article",
+      "summary": "",
+      "description": "Generuj mistrzowski artykuł\n\nArgs:\n    request: Parametry artykułu\n\nReturns:\n    Kompletny artykuł",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/auction/knowledge",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_auction_knowledge",
+      "summary": "",
+      "description": "Pobierz wiedzę aukcyjną z bazy\n\nReturns:\n    Wiedza aukcyjna pogrupowana tematycznie",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/auction/learn",
+      "methods": [
+        "POST"
+      ],
+      "name": "learn_auction_knowledge",
+      "summary": "",
+      "description": "Naucz system wiedzy aukcyjnej\n\nArgs:\n    request: Elementy wiedzy aukcyjnej do nauczenia\n\nReturns:\n    Status nauki",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/auction/pro",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_auction_pro_description",
+      "summary": "",
+      "description": "Zaawansowane generowanie opisu aukcji\n\nArgs:\n    request: Parametry zaawansowanego opisu aukcji\n\nReturns:\n    Profesjonalny opis aukcji",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/auction/tags",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_auction_tags",
+      "summary": "",
+      "description": "Sugeruj tagi dla aukcji\n\nArgs:\n    title: Tytuł aukcji\n    description: Opis aukcji\n\nReturns:\n    Sugerowane tagi",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/creative",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_creative_text",
+      "summary": "",
+      "description": "Generuj kreatywny tekst na zadany temat\n\nArgs:\n    request: Parametry tekstu kreatywnego\n\nReturns:\n    Wygenerowany tekst kreatywny",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/fashion/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "analyze_fashion_content",
+      "summary": "",
+      "description": "Analizuj tekst pod kątem mody i stylu\n\nArgs:\n    text: Tekst do analizy\n\nReturns:\n    Analiza modowa tekstu",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/product",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_product_description",
+      "summary": "",
+      "description": "Generuj opis produktu dla różnych platform\n\nArgs:\n    request: Parametry opisu produktu\n\nReturns:\n    Opis produktu",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/sales/masterpiece",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_sales_masterpiece",
+      "summary": "",
+      "description": "Generuj mistrzowski tekst sprzedażowy\n\nArgs:\n    request: Parametry tekstu sprzedażowego\n\nReturns:\n    Profesjonalny tekst sprzedażowy",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/social",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_social_media_post",
+      "summary": "",
+      "description": "Generuj posty na media społecznościowe\n\nArgs:\n    request: Parametry posta społecznościowego\n\nReturns:\n    Lista wariantów postów",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/status",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_writer_status",
+      "summary": "",
+      "description": "Status modułu Writer Pro\n\nReturns:\n    Informacje o dostępności funkcji pisarskich",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/technical/masterpiece",
+      "methods": [
+        "POST"
+      ],
+      "name": "create_technical_masterpiece",
+      "summary": "",
+      "description": "Generuj mistrzowską dokumentację techniczną\n\nArgs:\n    request: Parametry dokumentacji technicznej\n\nReturns:\n    Kompletna dokumentacja techniczna",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writer/templates",
+      "methods": [
+        "GET"
+      ],
+      "name": "get_writing_templates",
+      "summary": "",
+      "description": "Pobierz dostępne szablony pisarskie\n\nReturns:\n    Lista dostępnych szablonów i ich parametrów",
+      "group": "writer",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/auction",
+      "methods": [
+        "POST"
+      ],
+      "name": "auction_description",
+      "summary": "",
+      "description": "Generator opisów aukcyjnych.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/auction/kb/fetch",
+      "methods": [
+        "GET"
+      ],
+      "name": "fetch_auction_kb",
+      "summary": "",
+      "description": "Pobierz bazę wiedzy aukcyjnej.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/auction/kb/learn",
+      "methods": [
+        "POST"
+      ],
+      "name": "learn_auction_kb",
+      "summary": "",
+      "description": "Naucz bazę wiedzy aukcyjnej nowych elementów.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/auction/pro",
+      "methods": [
+        "POST"
+      ],
+      "name": "auction_pro_description",
+      "summary": "",
+      "description": "Generator profesjonalnych opisów aukcyjnych z wersją A/B.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/auction/suggest-tags",
+      "methods": [
+        "POST"
+      ],
+      "name": "suggest_auction_tags",
+      "summary": "",
+      "description": "Sugeruj tagi dla aukcji.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/creative",
+      "methods": [
+        "POST"
+      ],
+      "name": "creative_writing",
+      "summary": "",
+      "description": "Kreatywne pisanie artykułów, esejów i tekstów.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/fashion/analyze",
+      "methods": [
+        "POST"
+      ],
+      "name": "fashion_analysis",
+      "summary": "",
+      "description": "Analiza tekstu pod kątem elementów mody.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/masterpiece/article",
+      "methods": [
+        "POST"
+      ],
+      "name": "masterpiece_article",
+      "summary": "",
+      "description": "Generator mistrzowskich artykułów.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/masterpiece/sales",
+      "methods": [
+        "POST"
+      ],
+      "name": "sales_masterpiece",
+      "summary": "",
+      "description": "Generator mistrzowskich tekstów sprzedażowych.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/masterpiece/technical",
+      "methods": [
+        "POST"
+      ],
+      "name": "technical_masterpiece",
+      "summary": "",
+      "description": "Generator mistrzowskich wyjaśnień technicznych.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/social",
+      "methods": [
+        "POST"
+      ],
+      "name": "social_media_post",
+      "summary": "",
+      "description": "Generator postów do mediów społecznościowych.",
+      "group": "writing",
+      "operation_id": null
+    },
+    {
+      "path": "/api/writing/vinted",
+      "methods": [
+        "POST"
+      ],
+      "name": "vinted_description",
+      "summary": "",
+      "description": "Generator opisów dla Vinted.",
+      "group": "writing",
+      "operation_id": null
+    }
+  ],
+  "groups": {
+    "admin": {
+      "count": 5,
+      "paths": [
+        "/api/admin/cache/clear",
+        "/api/admin/cache/stats",
+        "/api/admin/jwt/rotate",
+        "/api/admin/ratelimit/config",
+        "/api/admin/ratelimit/usage/{user_id}"
+      ]
+    },
+    "automation": {
+      "count": 1,
+      "paths": [
+        "/api/automation/status"
+      ]
+    },
+    "autoroute": {
+      "count": 4,
+      "paths": [
+        "/api/autoroute/analyze",
+        "/api/autoroute/endpoints",
+        "/api/autoroute/execute",
+        "/api/autoroute/stats"
+      ]
+    },
+    "batch": {
+      "count": 4,
+      "paths": [
+        "/api/batch/metrics",
+        "/api/batch/process",
+        "/api/batch/shutdown",
+        "/api/batch/submit"
+      ]
+    },
+    "captcha": {
+      "count": 2,
+      "paths": [
+        "/api/captcha/balance",
+        "/api/captcha/solve"
+      ]
+    },
+    "chat": {
+      "count": 3,
+      "paths": [
+        "/api/chat/assistant",
+        "/api/chat/assistant/stream",
+        "/api/chat/auto"
+      ]
+    },
+    "code": {
+      "count": 14,
+      "paths": [
+        "/api/code/deps/install",
+        "/api/code/docker/build",
+        "/api/code/docker/run",
+        "/api/code/exec",
+        "/api/code/format",
+        "/api/code/git",
+        "/api/code/init",
+        "/api/code/lint",
+        "/api/code/plan",
+        "/api/code/read",
+        "/api/code/snapshot",
+        "/api/code/test",
+        "/api/code/tree",
+        "/api/code/write"
+      ]
+    },
+    "cognitive": {
+      "count": 10,
+      "paths": [
+        "/api/cognitive/nlp/analyze",
+        "/api/cognitive/proactive/suggestions",
+        "/api/cognitive/process",
+        "/api/cognitive/psychology/analyze",
+        "/api/cognitive/psychology/state/{user_id}",
+        "/api/cognitive/reflect",
+        "/api/cognitive/reflection/summary",
+        "/api/cognitive/semantic/analyze",
+        "/api/cognitive/status",
+        "/api/cognitive/tools/list"
+      ]
+    },
+    "endpoints": {
+      "count": 1,
+      "paths": [
+        "/api/endpoints/list"
+      ]
+    },
+    "fashion": {
+      "count": 7,
+      "paths": [
+        "/api/fashion/categories",
+        "/api/fashion/detect-brand",
+        "/api/fashion/forecast-trends",
+        "/api/fashion/generate-outfit",
+        "/api/fashion/occasions",
+        "/api/fashion/stats",
+        "/api/fashion/weather-types"
+      ]
+    },
+    "ff": {
+      "count": 1,
+      "paths": [
+        "/api/ff/proxy"
+      ]
+    },
+    "files": {
+      "count": 11,
+      "paths": [
+        "/api/files/analyze",
+        "/api/files/batch/analyze",
+        "/api/files/delete",
+        "/api/files/download",
+        "/api/files/list",
+        "/api/files/stats",
+        "/api/files/thumb/{tenant}/{day}/{name}",
+        "/api/files/upload",
+        "/api/files/upload/base64",
+        "/api/files/{tenant}/{day}/{name}"
+      ]
+    },
+    "hacker": {
+      "count": 6,
+      "paths": [
+        "/api/hacker/exploit/sqli",
+        "/api/hacker/exploits/list",
+        "/api/hacker/recon/domain",
+        "/api/hacker/scan/ports",
+        "/api/hacker/scan/vulnerabilities",
+        "/api/hacker/tools/status"
+      ]
+    },
+    "image": {
+      "count": 2,
+      "paths": [
+        "/api/image/file/{tenant}/{name}",
+        "/api/image/generate"
+      ]
+    },
+    "internal": {
+      "count": 2,
+      "paths": [
+        "/api/internal/ui",
+        "/api/internal/ui_token"
+      ]
+    },
+    "lang": {
+      "count": 1,
+      "paths": [
+        "/api/lang/detect"
+      ]
+    },
+    "memory": {
+      "count": 6,
+      "paths": [
+        "/api/memory/add",
+        "/api/memory/export",
+        "/api/memory/import",
+        "/api/memory/optimize",
+        "/api/memory/search",
+        "/api/memory/status"
+      ]
+    },
+    "ml": {
+      "count": 5,
+      "paths": [
+        "/api/ml/model-info",
+        "/api/ml/predict-suggestions",
+        "/api/ml/record-feedback",
+        "/api/ml/retrain",
+        "/api/ml/stats"
+      ]
+    },
+    "nlp": {
+      "count": 8,
+      "paths": [
+        "/api/nlp/analyze",
+        "/api/nlp/batch-analyze",
+        "/api/nlp/entities",
+        "/api/nlp/extract-topics",
+        "/api/nlp/key-phrases",
+        "/api/nlp/readability",
+        "/api/nlp/sentiment",
+        "/api/nlp/stats"
+      ]
+    },
+    "prometheus": {
+      "count": 3,
+      "paths": [
+        "/api/prometheus/health",
+        "/api/prometheus/metrics",
+        "/api/prometheus/stats"
+      ]
+    },
+    "psyche": {
+      "count": 5,
+      "paths": [
+        "/api/psyche",
+        "/api/psyche/history",
+        "/api/psyche/reset",
+        "/api/psyche/state"
+      ]
+    },
+    "research": {
+      "count": 4,
+      "paths": [
+        "/api/research/autonauka",
+        "/api/research/search",
+        "/api/research/sources",
+        "/api/research/test"
+      ]
+    },
+    "search": {
+      "count": 5,
+      "paths": [
+        "/api/search/compare",
+        "/api/search/hybrid",
+        "/api/search/stats",
+        "/api/search/test",
+        "/api/search/widget"
+      ]
+    },
+    "stt": {
+      "count": 4,
+      "paths": [
+        "/api/stt/file/{tenant}/{name}",
+        "/api/stt/providers",
+        "/api/stt/transcribe"
+      ]
+    },
+    "suggestions": {
+      "count": 4,
+      "paths": [
+        "/api/suggestions/analyze",
+        "/api/suggestions/generate",
+        "/api/suggestions/inject",
+        "/api/suggestions/stats"
+      ]
+    },
+    "travel": {
+      "count": 6,
+      "paths": [
+        "/api/travel/attractions/{city}",
+        "/api/travel/geocode",
+        "/api/travel/hotels/{city}",
+        "/api/travel/restaurants/{city}",
+        "/api/travel/search",
+        "/api/travel/trip-plan"
+      ]
+    },
+    "tts": {
+      "count": 2,
+      "paths": [
+        "/api/tts/speak",
+        "/api/tts/voices"
+      ]
+    },
+    "vision": {
+      "count": 2,
+      "paths": [
+        "/api/vision/describe",
+        "/api/vision/ocr"
+      ]
+    },
+    "voice": {
+      "count": 2,
+      "paths": [
+        "/api/voice/file/{tenant}/{name}",
+        "/api/voice/tts"
+      ]
+    },
+    "writer": {
+      "count": 13,
+      "paths": [
+        "/api/writer/article/masterpiece",
+        "/api/writer/auction/knowledge",
+        "/api/writer/auction/learn",
+        "/api/writer/auction/pro",
+        "/api/writer/auction/tags",
+        "/api/writer/creative",
+        "/api/writer/fashion/analyze",
+        "/api/writer/product",
+        "/api/writer/sales/masterpiece",
+        "/api/writer/social",
+        "/api/writer/status",
+        "/api/writer/technical/masterpiece",
+        "/api/writer/templates"
+      ]
+    },
+    "writing": {
+      "count": 12,
+      "paths": [
+        "/api/writing/auction",
+        "/api/writing/auction/kb/fetch",
+        "/api/writing/auction/kb/learn",
+        "/api/writing/auction/pro",
+        "/api/writing/auction/suggest-tags",
+        "/api/writing/creative",
+        "/api/writing/fashion/analyze",
+        "/api/writing/masterpiece/article",
+        "/api/writing/masterpiece/sales",
+        "/api/writing/masterpiece/technical",
+        "/api/writing/social",
+        "/api/writing/vinted"
+      ]
+    }
+  }
+}

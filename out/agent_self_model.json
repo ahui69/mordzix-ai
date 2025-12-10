@@ -1,0 +1,14 @@
+{
+  "generated_at": 1765293013,
+  "window": 40000,
+  "stats": {
+    "by_intent": {},
+    "top_topics": [],
+    "hard_points": []
+  },
+  "recommendations": {
+    "web_first_intents": [],
+    "suggested_temperature": {},
+    "suggested_max_tokens": {}
+  }
+}

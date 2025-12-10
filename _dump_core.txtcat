@@ -1,0 +1,698 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+assistant_endpoint.py — stabilny endpoint czatu + stream + autonauka
+
+Naprawy:
+- usunięty błędny import `memory_wrapper` z core/_memory_fallback.py
+- brak zależności od niezdefiniowanego `cognitive_engine_fallback`
+- bezpieczny adapter do `core.memory_wrapper.process_message(...)` (różne sygnatury)
+- gdy pamięć/adapter nieosiągalny -> pewny fallback do LLM (bez wywalania 500)
+"""
+
+from typing import List, Dict, Any, Optional, Tuple, AsyncIterator
+from fastapi import APIRouter, Request, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from datetime import datetime
+import os, json, hashlib, re, time, inspect, asyncio
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Logi (fallback-friendly)
+
+try:
+    from core.helpers import log_warning, log_info
+except Exception as e:
+    def log_info(msg: str): print(msg)
+    def log_warning(msg: str): print(msg)
+    print(f"[helpers:fallback] {e}")
+
+# Bezpieczeństwo
+try:
+    from core.security import security_manager, get_client_ip
+except Exception as e:
+    log_warning(f"[SEC] core.security not available, using fallback: {e}")
+    class _SecFB:
+        def check_rate_limit(self, *a, **k): return True
+        def record_failed_attempt(self, *a, **k): log_warning("[SEC] record_failed_attempt (fallback)")
+    security_manager = _SecFB()
+    def get_client_ip(req: Request):
+        return (getattr(getattr(req, "client", None), "host", None)
+                or req.headers.get("x-forwarded-for","0.0.0.0").split(",")[0].strip())
+
+# LLM
+try:
+    from .llm import call_llm_stream_with_fallback, chat_completion
+except Exception as e:
+    call_llm_stream_with_fallback = None
+    chat_completion = None
+    log_warning(f"[LLM] Streaming or chat unavailable (fallback): {e}")
+
+# Pamięć — JSONL fallback do logowania user message
+def _fallback_save_message_jsonl(uid: str, role: str, content: str, tags=None):
+    try:
+        from pathlib import Path
+        workspace = Path(os.getenv("WORKSPACE", "."))
+        f = workspace / "fallback_messages.jsonl"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        rec = {"ts": datetime.utcnow().isoformat(), "user_id": uid, "role": role, "content": content, "tags": tags or []}
+        with f.open("a", encoding="utf-8") as fp:
+            fp.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        log_warning(f"[MEMSTORE:fallback] message stored -> {f}")
+    except Exception as e:
+        log_warning(f"[MEMSTORE:fallback] write failed: {e}")
+
+try:
+    from .memory_store import save_message as _save_message_low
+    def save_message(uid, role, content, tags=None):
+        try:
+            _save_message_low(uid, role, content, tags=tags or [])
+        except Exception as e:
+            log_warning(f"[MEMSTORE] save_message failed: {e} — using fallback JSONL")
+            _fallback_save_message_jsonl(uid, role, content, tags)
+except Exception as e:
+    log_warning(f"[MEMSTORE] memory_store not available: {e} — using fallback JSONL")
+    def save_message(uid, role, content, tags=None):
+        _fallback_save_message_jsonl(uid, role, content, tags)
+
+# Intent (fallback)
+try:
+    from .intent_detector import detect_intent, get_mode_prompt_addon
+except Exception as e:
+    log_warning(f"[INTENT] intent_detector not available: {e}")
+    def detect_intent(_text: str):
+        class _I:
+            mode = os.getenv("DEFAULT_INTENT_MODE", "casual")
+            needs_web_search = False
+            tool_call = None
+            tool_params = None
+            tool_description = ""
+        return _I()
+    def get_mode_prompt_addon(_mode: str) -> str:
+        return ""
+
+# ────────────────────────────────────────────────────────────────────────────────
+# ENV helpers
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        v = int(raw.strip())
+        return v if v > 0 else default
+    except Exception:
+        log_warning(f"[ENV] Invalid int for {name}='{raw}', using {default}")
+        return default
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    val = raw.strip().lower()
+    if val in ("1","true","yes","y","on"): return True
+    if val in ("0","false","no","n","off"): return False
+    log_warning(f"[ENV] Invalid bool for {name}='{raw}', using {default}")
+    return default
+
+STREAM_TIMEOUT_S             = _env_int("CHAT_STREAM_TIMEOUT_S", 120)
+WEB_MAX_RESULTS              = _env_int("CHAT_WEB_MAX_RESULTS", 8)
+ALLOW_FORCE_WEB              = _env_bool("CHAT_ALLOW_FORCE_WEB", False)
+
+REQUIRE_AUTH                 = _env_bool("REQUIRE_AUTH", True)
+ALLOW_PLACEHOLDER_AUTH       = _env_bool("ALLOW_PLACEHOLDER_AUTH", False)
+CHAT_ALLOW_ANON              = _env_bool("CHAT_ALLOW_ANON", False)
+
+ATTACH_TEXT_LIMIT_CHARS      = _env_int("ATTACH_TEXT_LIMIT_CHARS", 15000)
+ATTACH_PDF_MAX_PAGES         = _env_int("ATTACH_PDF_MAX_PAGES", 10)
+ATTACH_PDF_CHARS_PER_PAGE    = _env_int("ATTACH_PDF_CHARS_PER_PAGE", 3000)
+ATTACH_DOCX_LIMIT_CHARS      = _env_int("ATTACH_DOCX_LIMIT_CHARS", 10000)
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Modele
+
+class Message(BaseModel):
+    role: str
+    content: str
+    attachments: Optional[List[Dict[str, Any]]] = []
+
+class ChatRequest(BaseModel):
+    messages: List[Message]
+    user_id: Optional[str] = "default"
+    session_id: Optional[str] = None
+    model: Optional[str] = None
+    use_memory: bool = True
+    use_research: bool = True
+    internet_allowed: Optional[bool] = True
+    web_search: Optional[bool] = None
+    auto_learn: Optional[bool] = True
+    use_batch_processing: Optional[bool] = True
+    attachments: Optional[List[Dict[str, Any]]] = []
+    force_web: Optional[bool] = None
+    debug: Optional[bool] = False
+
+    def __str__(self) -> str:
+        mcnt = len(self.messages or [])
+        attc = len(self.attachments or [])
+        return (f"ChatRequest(msgs={mcnt}, session={self.session_id}, model={self.model}, "
+                f"internet_allowed={self.internet_allowed}, force_web={self.force_web}, "
+                f"web_search={self.web_search}, attachments={attc})")
+    __repr__ = __str__
+
+class ChatResponse(BaseModel):
+    ok: bool
+    answer: str
+    sources: Optional[List[Dict[str, Any]]] = []
+    metadata: Dict[str, Any] = {}
+
+# ────────────────────────────────────────────────────────────────────────────────
+router = APIRouter(prefix="/api/chat")
+
+# Auth
+AUTH_TOKEN = os.getenv("AUTH_TOKEN", "__CHANGE_ME_AUTH_TOKEN__")
+if REQUIRE_AUTH and AUTH_TOKEN == "__CHANGE_ME_AUTH_TOKEN__" and not ALLOW_PLACEHOLDER_AUTH:
+    log_warning("[AUTH] AUTH_TOKEN is default placeholder. Set AUTH_TOKEN or ALLOW_PLACEHOLDER_AUTH=1 (DEV ONLY).")
+    raise RuntimeError("AUTH_TOKEN not configured")
+
+# Limity
+RATE_LIMIT_CHAT = 60
+RATE_LIMIT_CHAT_STREAM = 60
+MAX_MESSAGE_LENGTH = 50000
+MAX_MESSAGES_COUNT = 100
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auth + rate limit
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
+
+def _derive_anon_user_id(req: Request) -> str:
+    ip = get_client_ip(req)
+    ua = req.headers.get("User-Agent", "-")
+    mat = f"{ip}|{ua}".encode()
+    return "anon-" + hashlib.sha256(mat).hexdigest()[:16]
+
+def _get_user_id(req: Request, token: Optional[str]) -> str:
+    if token:
+        return _hash_token(token)
+    return _derive_anon_user_id(req) if CHAT_ALLOW_ANON else "default"
+
+def _auth_with_rate_limit(req: Request, limit: int) -> str:
+    client_ip = get_client_ip(req)
+    path = req.url.path
+    if not security_manager.check_rate_limit(client_ip, path, limit):
+        log_warning(f"[CHAT] Rate limit exceeded for {client_ip} on {path}")
+        raise HTTPException(429, "Rate limit exceeded. Try later.")
+
+    auth = req.headers.get("Authorization", "")
+    token = auth.replace("Bearer ", "").strip() if auth.startswith("Bearer ") else ""
+
+    if REQUIRE_AUTH and token != AUTH_TOKEN:
+        if CHAT_ALLOW_ANON and token == "":
+            uid = _get_user_id(req, token)
+            log_warning(f"[AUTH] Anonymous access allowed → {uid}")
+            return uid
+        security_manager.record_failed_attempt(client_ip)
+        raise HTTPException(401, "Unauthorized")
+
+    return _get_user_id(req, token)
+
+def _validate_session_ownership(session_id: Optional[str], user_id: str):
+    if not session_id:
+        return
+    try:
+        from .sessions import verify_session_ownership
+        if not verify_session_ownership(session_id, user_id):
+            raise HTTPException(403, "Access denied: you don't own this session")
+    except ImportError as e:
+        log_warning(f"[SESSIONS] verify_session_ownership not available: {e}")
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Web triggers
+
+_POS = [
+    r"\bsprawd[źz]\b", r"\bsprawdzisz\b", r"\bwyszukaj\b", r"\bposzukaj\b",
+    r"\bprzeszukaj\b", r"\bprzejrzyj\b", r"\bwygoogluj\b",
+    r"\bgoogle\b", r"\bznajd[źz]\b", r"\bw (internecie|sieci|necie)\b", r"\bonline\b",
+    r"\bnajnowsz(e|y|a)\b", r"\baktualn(e|y|a)\b", r"\bdzi(si|ś)aj\b",
+    r"\bteraz\b", r"\bwczoraj\b",
+    r"\bwynik (meczu|spotkania)\b", r"\bterminarz\b", r"\btabela\b", r"\bskład(y)?\b",
+    r"\bkurs( (usd|eur|pln|btc|eth))?\b", r"\bnotowani(a|e)\b", r"\bcena(y)?\b",
+    r"\bpor[óo]wnaj cen(y|e)\b", r"\brecenzj(e|a)\b", r"\bofert(y|a)\b", r"\bpogoda\b",
+    r"\bzweryfikuj\b", r"\bpotwierd[źz]\b",
+    r"\bpoka[żz] (źr[óo]dła|linki?)\b", r"\bpodaj linki?\b",
+    r"\bzr[óo]b research\b", r"\bresearch\b",
+    r"\bsearch\b", r"\blook up\b", r"\bfind\b", r"\bgoogle it\b", r"\bgoogle\b",
+    r"\bcheck (online|on the web)\b", r"\bverify\b", r"\bdouble[- ]check\b",
+    r"\bshow sources?\b", r"\bgive me links?\b",
+    r"\blatest\b", r"\bcurrent\b", r"\bnews\b",
+    r"\bresult\b", r"\bscore\b", r"\bfixture(s)?\b", r"\bstanding(s)?\b",
+    r"\bprice(s)?\b", r"\brate(s)?\b", r"\bweather\b",
+]
+_NEG = [
+    r"\bbez internetu\b", r"\boffline\b", r"\boffline only\b",
+    r"\bnie (sprawdzaj|wyszukuj|szukaj)\b", r"\bniczego nie sprawdzaj\b",
+    r"\bno internet\b", r"\bdon'?t (search|use (the )?web)\b", r"\bno web\b",
+]
+_POS_RE = [re.compile(p, re.IGNORECASE) for p in _POS]
+_NEG_RE = [re.compile(p, re.IGNORECASE) for p in _NEG]
+
+def _sanitize_text(t: str) -> str:
+    t = (t or "").replace("\u200b"," ").replace("\u2060"," ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+def _find_trigger_phrase(text: str):
+    for rx in _NEG_RE:
+        m = rx.search(text)
+        if m: return (m.group(0), "negative_trigger")
+    for rx in _POS_RE:
+        m = rx.search(text)
+        if m: return (m.group(0), "explicit_trigger")
+    return (None, None)
+
+def _should_use_web_from_text(text: str, internet_allowed: Optional[bool], force_web: Optional[bool]):
+    if internet_allowed is False:
+        return (False, "disabled_by_flag", None)
+    t = _sanitize_text(text)
+    if not t:
+        return (False, "no_text", None)
+    matched, reason = _find_trigger_phrase(t)
+    if reason == "negative_trigger":
+        return (False, reason, matched)
+    if reason == "explicit_trigger":
+        return (True, reason, matched)
+    if ALLOW_FORCE_WEB and bool(force_web) is True:
+        return (True, "force_web_flag", None)
+    if re.search(r"\b20\d{2}\b", t) or re.search(r"\b(dzi[śs]|teraz)\b", t, re.I):
+        return (True, "heuristics:year/timeword", None)
+    return (False, "no_trigger", None)
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Attachments → kontekst (best-effort)
+
+def _last_user_text(msgs: List[Message]) -> str:
+    for m in reversed(msgs):
+        if (m.role or "").lower() == "user":
+            return m.content or ""
+    return ""
+
+def _attachments_context(attachments: List[Dict[str,Any]]) -> Tuple[str, Dict[str,int]]:
+    if not attachments:
+        return "", {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    stats = {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    ctx = ""
+    try:
+        from pathlib import Path
+        workspace = Path(os.getenv("WORKSPACE", "."))
+        uploads = workspace / "uploads"
+        for att in attachments:
+            stats["total"] += 1
+            name = att.get("name", att.get("filename", "plik"))
+            file_id = att.get("id","")
+            file_url = att.get("url","")
+            path = uploads / file_id if file_id else (uploads / file_url.replace("/api/files/","") if file_url and file_url.startswith("/api/files/") else None)
+
+            def _append(txt: str):
+                nonlocal ctx
+                ctx += txt
+
+            if path and path.exists():
+                ext = path.suffix.lower()
+                try:
+                    if ext in {'.txt','.md','.json','.csv','.xml','.html','.py','.js','.ts','.css','.log','.yaml','.yml','.ini','.cfg','.conf'}:
+                        content = path.read_text(encoding='utf-8', errors='ignore')[:ATTACH_TEXT_LIMIT_CHARS]
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]:\n```\n{content}\n```")
+                        stats["text"] += 1
+                    elif ext == '.pdf':
+                        try:
+                            import fitz  # PyMuPDF
+                            doc = fitz.open(str(path))
+                            t = ""
+                            for page in doc[:ATTACH_PDF_MAX_PAGES]:
+                                t += page.get_text()[:ATTACH_PDF_CHARS_PER_PAGE]
+                            doc.close()
+                            if t.strip():
+                                _append(f"\n\n📎 ZAŁĄCZNIK PDF [{name}]:\n```\n{t[:ATTACH_TEXT_LIMIT_CHARS]}\n```")
+                            else:
+                                _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF] bez tekstu")
+                            stats["pdf"] += 1
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]")
+                            stats["pdf"] += 1
+                    elif ext == '.docx':
+                        try:
+                            import docx  # python-docx
+                            d = docx.Document(str(path))
+                            t = "\n".join(p.text for p in d.paragraphs)[:ATTACH_DOCX_LIMIT_CHARS]
+                            _append(f"\n\n📎 ZAŁĄCZNIK DOCX [{name}]:\n```\n{t}\n```")
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]")
+                        stats["docx"] += 1
+                    elif ext in {'.png','.jpg','.jpeg','.gif','.webp','.bmp'}:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]")
+                        stats["image"] += 1
+                    else:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK {ext.upper()}]")
+                        stats["other"] += 1
+                except Exception:
+                    _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: (błąd odczytu)")
+                    stats["errors"] += 1
+            else:
+                mime = (att.get("mime") or "").lower()
+                if "image" in mime or att.get("kind") == "image":
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]"
+                    stats["image"] += 1
+                elif "pdf" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]"
+                    stats["pdf"] += 1
+                elif "docx" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]"
+                    stats["docx"] += 1
+                else:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK]"
+                    stats["other"] += 1
+    except Exception as e:
+        log_warning(f"[ATTACH] Error: {e}")
+        stats["errors"] += 1
+    return ctx, stats
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Memory wrapper adapter + LLM fallback
+
+async def _maybe_await(x):
+    if inspect.isawaitable(x):
+        return await x
+    return x
+
+async def _call_memory_wrapper(user_id: str, messages: List[Dict[str, Any]], req: Request) -> Dict[str, Any]:
+    """
+    Próbuje:
+      1) core.memory_wrapper.process_message(...) (wielu sygnatur)
+      2) Gdy brak/błąd → prosty fallback: LLM bez pamięci
+    ZAWSZE zwraca dict z kluczem 'answer' (nawet w fallbacku).
+    """
+    # 1) spróbuj core.memory_wrapper
+    try:
+        from core import memory_wrapper as mw  # type: ignore
+        cand_calls = [
+            {"user_id": user_id, "messages": messages, "req": req},
+            {"user_id": user_id, "messages": messages},
+            {"messages": messages, "req": req},
+            {"messages": messages},
+            {"req": req},
+        ]
+        for args in cand_calls:
+            if hasattr(mw, "process_message") and callable(getattr(mw, "process_message")):
+                sig = inspect.signature(mw.process_message).parameters
+                call_args = {k: v for k, v in args.items() if k in sig}
+                res = mw.process_message(**call_args)  # type: ignore
+                res = await _maybe_await(res)
+                if isinstance(res, dict) and ("answer" in res or "content" in res):
+                    return {"answer": res.get("answer", res.get("content","")), **{k:v for k,v in res.items() if k!="answer"}}
+                if isinstance(res, str):
+                    return {"answer": res}
+                # jeśli wynik nie ma odpowiedzi – przerwij i przejdź do fallbacku
+                break
+    except Exception as e:
+        log_warning(f"[MEM] memory_wrapper not usable: {e}")
+
+    # 2) pewny fallback: czyste LLM
+    try:
+        if chat_completion is None:
+            raise RuntimeError("LLM unavailable")
+        # normalizacja messages: role/content
+        msgs = []
+        for m in messages:
+            r = (m or {}).get("role","user")
+            c = (m or {}).get("content","")
+            msgs.append({"role": r, "content": c})
+        txt = await chat_completion(msgs, temperature=0.6)
+        return {"answer": txt or "Nie udało się wygenerować odpowiedzi (fallback).", "metadata": {"fallback":"llm_direct"}}
+    except Exception as e:
+        log_warning(f"[LLM] fallback failed: {e}")
+        return {"answer": "Wewnętrzny błąd generowania odpowiedzi."}
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant — non-stream
+
+@router.post("/assistant", response_model=ChatResponse)
+async def chat_assistant(body: ChatRequest, req: Request):
+    log_info(f"[CHAT] POST /assistant {body}")
+    t0 = time.time()
+    try:
+        from .config import MEMORY_ENABLED
+    except Exception:
+        MEMORY_ENABLED = True
+    try:
+        from .memory import memory_add_conversation
+    except Exception as e:
+        log_warning(f"[MEMORY] memory_add_conversation not available: {e}")
+        def memory_add_conversation(*a, **k): log_warning("[MEMORY] fallback memory_add_conversation")
+    try:
+        from .sessions import add_conversation_pair
+    except Exception as e:
+        log_warning(f"[SESSIONS] add_conversation_pair not available: {e}")
+        def add_conversation_pair(*a, **k): log_warning("[SESSIONS] fallback add_conversation_pair")
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    last_user = _sanitize_text(_last_user_text(body.messages))
+    if last_user:
+        save_message(user_id, "user", last_user, tags=["chat"])
+
+    # wykonaj pamięć / fallback
+    result = await _call_memory_wrapper(user_id, [m.dict() for m in body.messages], req)
+
+    # Pamięć + sesja
+    if MEMORY_ENABLED and last_user and result.get("answer"):
+        try:
+            memory_add_conversation(
+                user_id=user_id,
+                user_msg=last_user,
+                assistant_msg=result["answer"],
+                intent=result.get("metadata", {}).get("intent","chat"),
+            )
+            log_info(f"[MEMORY] Conversation saved ({user_id})")
+        except Exception as e:
+            log_warning(f"[MEMORY] Save failed: {e}")
+
+    if session_id and last_user and result.get("answer"):
+        try:
+            add_conversation_pair(session_id, last_user, result["answer"], user_attachments=body.attachments or [], user_id=user_id)
+            log_info(f"[SESSION] Pair saved ({session_id})")
+        except Exception as e:
+            log_warning(f"[SESSION] Save failed: {e}")
+
+    meta = {**result.get("metadata", {}), "session_id": session_id,
+            "durations_ms": {"total": int(1000*(time.time()-t0))}}
+    return ChatResponse(
+        ok=True,
+        answer=result.get("answer",""),
+        sources=result.get("sources",[]),
+        metadata=meta
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant/stream — SSE
+
+@router.post("/assistant/stream")
+async def chat_assistant_stream(body: ChatRequest, req: Request):
+    log_info(f"[CHAT] POST /assistant/stream {body}")
+    try:
+        from .config import MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT
+    except Exception:
+        MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT = True, ""
+    try:
+        from .memory import memory_add_conversation
+    except Exception as e:
+        log_warning(f"[MEMORY] memory_add_conversation not available: {e}")
+        def memory_add_conversation(*a, **k): log_warning("[MEMORY] fallback memory_add_conversation")
+    try:
+        from .sessions import add_conversation_pair
+    except Exception as e:
+        log_warning(f"[SESSIONS] add_conversation_pair not available: {e}")
+        def add_conversation_pair(*a, **k): log_warning("[SESSIONS] fallback add_conversation_pair")
+
+    if call_llm_stream_with_fallback is None:
+        raise HTTPException(500, "LLM streaming not available")
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT_STREAM)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    attachments = body.attachments or []
+    last_user = _sanitize_text(_last_user_text(body.messages))
+
+    attach_ctx, attach_stats = _attachments_context(attachments)
+
+    async def generate() -> AsyncIterator[str]:
+        full = ""
+        error = False
+        t0 = time.time()
+
+        # Intent + web triggery
+        intent = detect_intent(last_user)
+        mode_addon = get_mode_prompt_addon(getattr(intent, "mode", "casual"))
+        web_used, reason, matched = _should_use_web_from_text(
+            last_user, internet_allowed=body.internet_allowed, force_web=body.force_web
+        )
+        log_info(f"[STREAM] mode={getattr(intent,'mode','casual')} web(front)={body.web_search} -> use_web={web_used} reason={reason} match={matched}")
+
+        web_ctx = ""
+        tool_ctx = ""
+
+        # start
+        try:
+            yield "data: " + json.dumps({"type":"start"}) + "\n\n"
+        except Exception as e:
+            log_warning(f"[STREAM] start send failed: {e}")
+
+        # Web (best-effort)
+        if web_used:
+            try:
+                from .research_policy import smart_web_search
+                q = f"{last_user} {datetime.now().strftime('%Y')}"
+                res = await smart_web_search(q, max_results=WEB_MAX_RESULTS)
+                if res:
+                    today = datetime.now().strftime("%d.%m.%Y")
+                    lines = []
+                    for r in res[:WEB_MAX_RESULTS]:
+                        title = r.get("title","")
+                        snip  = (r.get("snippet","") or "")[:400]
+                        url   = r.get("url","")
+                        lines.append(f"• {title}: {snip} (źródło: {url})")
+                    web_ctx = "\n\n🔍 AKTUALNE INFORMACJE Z INTERNETU (DZISIAJ: "+today+"):\n" + "\n".join(lines)
+                else:
+                    web_ctx = "\n\n⚠️ Brak wyników wyszukiwania."
+            except Exception as e:
+                web_ctx = "\n\n⚠️ Wyszukiwanie w internecie nie powiodło się."
+                log_warning(f"[STREAM] web error: {e}")
+
+        # System prompt
+        system_content = (MORDZIX_SYSTEM_PROMPT or "") + "\n" + mode_addon + tool_ctx + attach_ctx
+        if web_ctx and web_used:
+            guard = (
+                "Używaj WYŁĄCZNIE danych z sekcji „AKTUALNE DANE Z INTERNETU”, gdy są dołączone. "
+                "Jeśli brakuje informacji — powiedz to wprost. Nie wymyślaj dat, wyników ani cen."
+            )
+            system_content += "\n\n" + guard + "\n\n=== AKTUALNE DANE Z INTERNETU ===\n" + web_ctx + "\n=== KONIEC DANYCH Z INTERNETU ==="
+
+        messages = [{"role":"system","content":system_content}]
+        messages.extend({"role":m.role, "content":m.content} for m in body.messages)
+        stream_model = body.model or None
+
+        # Stream
+        start = time.time()
+        try:
+            async for chunk in call_llm_stream_with_fallback(messages, temperature=0.7, model_override=stream_model):
+                if time.time() - start > STREAM_TIMEOUT_S:
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":f"Stream timeout after {STREAM_TIMEOUT_S}s"}) + "\n\n"
+                    log_warning(f"[STREAM] timeout user={user_id}")
+                    break
+                s = chunk if isinstance(chunk, str) else str(chunk)
+                if s.startswith("[ERROR]"):
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":s}) + "\n\n"
+                    break
+                full += s
+                yield "data: " + json.dumps({"type":"chunk","content":s}) + "\n\n"
+        except Exception as e:
+            error = True
+            log_warning(f"[STREAM] llm stream failed: {e}")
+            try:
+                yield "data: " + json.dumps({"type":"error","message":str(e)}) + "\n\n"
+            except Exception:
+                pass
+
+        # Complete
+        if not error:
+            meta = {
+                "streaming": True,
+                "user_id": user_id,
+                "session_id": session_id,
+                "web_used": web_used,
+                "web_reason": reason,
+                "web_matched_phrase": matched,
+                "attachments": attach_stats,
+                "durations_ms": {"total": int(1000*(time.time()-t0))}
+            }
+            try:
+                yield "data: " + json.dumps({"type":"complete","answer":full,"metadata":meta}) + "\n\n"
+            except Exception as e:
+                log_warning(f"[STREAM] complete send failed: {e}")
+
+        # Zapisy (po streamie)
+        try:
+            if MEMORY_ENABLED and last_user and full and not error:
+                memory_add_conversation(user_id=user_id, user_msg=last_user, assistant_msg=full, intent="chat")
+        except Exception as e:
+            log_warning(f"[MEMORY] save failed: {e}")
+        try:
+            if session_id and last_user and full and not error:
+                add_conversation_pair(session_id, last_user, full, user_attachments=attachments, user_id=user_id)
+        except Exception as e:
+            log_warning(f"[SESSION] save failed: {e}")
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control":"no-cache","Connection":"keep-alive","X-Accel-Buffering":"no"}
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /auto — autonauka
+
+class AutoLearnRequest(BaseModel):
+    query: str
+    user_id: Optional[str] = "default"
+    force_learn: bool = True
+
+@router.post("/auto", response_model=ChatResponse)
+async def force_auto_learn(body: AutoLearnRequest, req: Request):
+    try:
+        from core.research import autonauka
+    except Exception:
+        raise HTTPException(500, "Autonauka module not available")
+
+    user_id = _auth_with_rate_limit(req, limit=20)
+
+    try:
+        res = await autonauka(body.query, topk=8, deep_research=body.force_learn, user_id=user_id)
+        facts = res.get("facts",[]) or []
+        sources = res.get("sources",[]) or []
+        answer = f"Wykonałem autonaukę dla zapytania: '{body.query}'\n\n"
+        if facts:
+            answer += "📚 Najważniejsze fakty:\n\n" + "\n\n".join(f"{i+1}. {f}" for i,f in enumerate(facts[:5])) + "\n\n"
+        if sources:
+            answer += "📑 Źródła:\n\n" + "\n".join(f"{i+1}. {s.get('title','Źródło')} - {s.get('url','#')}" for i,s in enumerate(sources[:5])) + "\n"
+        answer += f"\nZnaleziono {res.get('source_count',0)} źródeł. Wiedza została zapisana."
+        return ChatResponse(ok=True, answer=answer, sources=sources[:5], metadata={
+            "auto_learned": True,
+            "source_count": res.get("source_count",0),
+            "facts_count": len(facts),
+            "query": body.query,
+            "deep_research": body.force_learn,
+            "powered_by": res.get("powered_by","unknown"),
+        })
+    except Exception as e:
+        log_warning(f"[AUTO] error: {e}")
+        return ChatResponse(ok=False, answer=f"Błąd podczas autonauki: {str(e)}", metadata={"error": str(e)})
+

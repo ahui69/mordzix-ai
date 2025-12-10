@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#0a0a0a">
+    <meta name="description" content="Mordzix AI - Advanced AI Assistant with Memory, Web Search, Image Generation and more">
+    
+    <title>Mordzix AI Pro</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Libraries -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.0.6/dist/purify.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <!-- Command Palette (Ctrl+K) -->
+    <div class="command-palette-overlay" id="commandPalette">
+        <div class="command-palette">
+            <div class="command-input-wrapper">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="commandInput" placeholder="Wpisz polecenie lub szukaj...">
+                <kbd>ESC</kbd>
+            </div>
+            <div class="command-results" id="commandResults">
+                <div class="command-group">
+                    <div class="command-group-title">Akcje</div>
+                    <div class="command-item" data-command="new-chat">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                        <span>Nowa rozmowa</span>
+                        <kbd>Ctrl+N</kbd>
+                    </div>
+                    <div class="command-item" data-command="search-web">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg>
+                        <span>Szukaj w internecie</span>
+                    </div>
+                    <div class="command-item" data-command="generate-image">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+                        <span>Generuj obraz</span>
+                    </div>
+                    <div class="command-item" data-command="code-mode">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>Tryb programisty</span>
+                    </div>
+                </div>
+                <div class="command-group">
+                    <div class="command-group-title">Nawigacja</div>
+                    <div class="command-item" data-command="settings">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Ustawienia</span>
+                        <kbd>Ctrl+,</kbd>
+                    </div>
+                    <div class="command-item" data-command="export">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        <span>Eksportuj rozmowę</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-wrapper">
+                    <div class="logo-icon">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                            <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                            <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                        </svg>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">Mordzix AI</span>
+                        <span class="logo-badge">PRO</span>
+                    </div>
+                </div>
+                <button class="sidebar-close" id="sidebarClose">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            
+            <button class="new-chat-btn" id="newChatBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
+                <span>Nowa rozmowa</span>
+            </button>
+            
+            <!-- Model Selector -->
+            <div class="model-selector">
+                <label>Model</label>
+                <select id="modelSelect">
+                    <option value="moonshotai/Kimi-K2-Instruct" selected>🌙 Kimi K2 (Best)</option>
+                    <option value="Qwen/Qwen2.5-72B-Instruct">Qwen 2.5 72B</option>
+                    <option value="deepseek-ai/DeepSeek-V3">DeepSeek V3</option>
+                    <option value="mistralai/Mixtral-8x22B-Instruct-v0.1">Mixtral 8x22B</option>
+                </select>
+            </div>
+            
+            <!-- Session Search -->
+            <div class="session-search-wrapper">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="sessionSearch" placeholder="Szukaj rozmów..." class="session-search">
+            </div>
+            
+            <div class="sessions-container">
+                <div class="sessions-list" id="sessionsList">
+                    <div class="sessions-group">
+                        <div class="sessions-group-title">Dzisiaj</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar Footer -->
+            <div class="sidebar-footer">
+                <!-- Status -->
+                <div class="usage-stats">
+                    <div class="status-indicator">
+                        <span class="status-dot online"></span>
+                        <span class="usage-text">System online</span>
+                    </div>
+                </div>
+                
+                <div class="sidebar-actions">
+                    <button class="sidebar-action-btn" id="settingsBtn" title="Ustawienia">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button class="sidebar-action-btn" id="themeToggleBtn" title="Zmień motyw">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                    </button>
+                    <button class="sidebar-action-btn" id="keyboardBtn" title="Skróty klawiszowe">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg>
+                    </button>
+                </div>
+                
+                <!-- Quick Links - only essential -->
+                <div class="quick-links" style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+                    <a href="/admin" class="quick-link-btn" title="Panel Admin">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
+                    </a>
+                    <a href="/docs" class="quick-link-btn" title="API Docs" target="_blank">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    </a>
+                </div>
+                
+                <div class="auth-section">
+                    <input type="password" id="authToken" placeholder="API Token" class="auth-input">
+                    <button id="saveTokenBtn" class="save-token-btn">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                    </button>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="chat-main">
+            <!-- Header -->
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="menu-toggle" id="menuToggle">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+                    </button>
+                    <div class="chat-title">
+                        <h1 id="chatTitle">Nowa rozmowa</h1>
+                        <span class="chat-status" id="chatStatus">
+                            <span class="status-dot online"></span>
+                            Online
+                        </span>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn" id="searchMessagesBtn" title="Szukaj w rozmowie">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                    </button>
+                    <button class="header-btn" id="pinBtn" title="Przypnij rozmowę">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+                    </button>
+                    <button class="header-btn" id="exportBtn" title="Eksportuj">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    </button>
+                    <button class="header-btn" id="moreBtn" title="Więcej">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+                    </button>
+                </div>
+            </header>
+            
+            <!-- Messages Search Bar -->
+            <div class="messages-search" id="messagesSearch">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <input type="text" id="messagesSearchInput" placeholder="Szukaj w wiadomościach...">
+                <span class="search-results-count" id="searchResultsCount"></span>
+                <button class="search-nav-btn" id="searchPrev"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m18 15-6-6-6 6"/></svg></button>
+                <button class="search-nav-btn" id="searchNext"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+                <button class="search-close-btn" id="closeMessagesSearch"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            
+            <!-- Chat Messages -->
+            <div class="chat-messages" id="chatMessages">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-content">
+                        <div class="welcome-avatar">
+                            <div class="avatar-glow"></div>
+                            <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                                <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                            </svg>
+                        </div>
+                        <h1>Cześć! Jestem Mordzix AI</h1>
+                        <p class="welcome-subtitle">Twój zaawansowany asystent z pamięcią, dostępem do internetu i generowaniem obrazów</p>
+                        
+                        <!-- Capabilities -->
+                        <div class="capabilities">
+                            <div class="capability">
+                                <div class="capability-icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M17.599 6.5a3 3 0 0 0 .399-1.375"/><path d="M6.003 5.125A3 3 0 0 0 6.401 6.5"/><path d="M3.477 10.896a4 4 0 0 1 .585-.396"/><path d="M19.938 10.5a4 4 0 0 1 .585.396"/><path d="M6 18a4 4 0 0 1-1.967-.516"/><path d="M19.967 17.484A4 4 0 0 1 18 18"/></svg></div>
+                                <div class="capability-info">
+                                    <h3>Pamięć długoterminowa</h3>
+                                    <p>Pamiętam nasze rozmowy</p>
+                                </div>
+                            </div>
+                            <div class="capability">
+                                <div class="capability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><path d="M2 12h20"/></svg></div>
+                                <div class="capability-info">
+                                    <h3>Dostęp do internetu</h3>
+                                    <p>Szukam aktualnych informacji</p>
+                                </div>
+                            </div>
+                            <div class="capability">
+                                <div class="capability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>
+                                <div class="capability-info">
+                                    <h3>Generowanie obrazów</h3>
+                                    <p>Tworzę grafiki na życzenie</p>
+                                </div>
+                            </div>
+                            <div class="capability">
+                                <div class="capability-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+                                <div class="capability-info">
+                                    <h3>Programowanie</h3>
+                                    <p>Piszę i analizuję kod</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Prompts -->
+                        <div class="quick-prompts">
+                            <button class="quick-prompt" data-prompt="Szukaj w internecie najnowsze wiadomości o">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
+                                <span>Najnowsze wiadomości</span>
+                            </button>
+                            <button class="quick-prompt" data-prompt="Wygeneruj obraz: ">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                                <span>Generuj obraz</span>
+                            </button>
+                            <button class="quick-prompt" data-prompt="Napisz kod w Python który ">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                                <span>Napisz kod</span>
+                            </button>
+                            <button class="quick-prompt" data-prompt="Przeanalizuj i wyjaśnij mi ">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                                <span>Wyjaśnij temat</span>
+                            </button>
+                            <a href="/legal" class="quick-prompt" style="text-decoration: none;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+                                <span>Pisma urzędowe</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Typing Indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="typing-avatar">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                    </svg>
+                </div>
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+                <span class="typing-text">Mordzix pisze...</span>
+            </div>
+            
+            <!-- Attachments Preview -->
+            <div class="attachments-preview" id="attachmentsPreview"></div>
+            
+            <!-- Input Area -->
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <div class="input-tools">
+                        <button class="tool-btn" id="attachBtn" title="Dodaj plik">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
+                            </svg>
+                        </button>
+                        <input type="file" id="fileInput" multiple accept="image/*,video/*,audio/*,application/pdf,.txt,.md,.py,.js,.json,.css,.html" hidden>
+                    </div>
+                    
+                    <div class="input-field-wrapper">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="Napisz wiadomość... (Ctrl+K dla poleceń)" 
+                            rows="1"
+                            autofocus
+                        ></textarea>
+                    </div>
+                    
+                    <div class="input-actions">
+                        <button class="tool-btn" id="micBtn" title="Nagrywaj głos (STT)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                                <line x1="12" x2="12" y1="19" y2="22"/>
+                            </svg>
+                        </button>
+                        <button class="send-btn" id="sendBtn" title="Wyślij (Enter)">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m22 2-7 20-4-9-9-4Z"/>
+                                <path d="M22 2 11 13"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="input-footer">
+                    <div class="input-options">
+                        <label class="option-toggle">
+                            <input type="checkbox" id="streamToggle" checked>
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Stream</span>
+                        </label>
+                        <label class="option-toggle">
+                            <input type="checkbox" id="webSearchToggle">
+                            <span class="toggle-slider"></span>
+                            <span class="toggle-label">Web Search</span>
+                        </label>
+                    </div>
+                    <span class="input-hint">
+                        <kbd>Enter</kbd> wyślij • <kbd>Shift+Enter</kbd> nowa linia • <kbd>Ctrl+K</kbd> polecenia
+                    </span>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <div class="context-item" data-action="copy">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span>Kopiuj</span>
+        </div>
+        <div class="context-item" data-action="speak">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Odczytaj</span>
+        </div>
+        <div class="context-item" data-action="regenerate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Wygeneruj ponownie</span>
+        </div>
+        <div class="context-divider"></div>
+        <div class="context-item" data-action="pin">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" x2="12" y1="17" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>
+            <span>Przypnij</span>
+        </div>
+        <div class="context-item danger" data-action="delete">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+            <span>Usuń</span>
+        </div>
+    </div>
+    
+    <!-- Settings Modal -->
+    <div class="modal-overlay" id="settingsModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 8px;"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>Ustawienia</h3>
+                <button class="modal-close" id="closeSettings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-tabs">
+                    <button class="settings-tab active" data-tab="general">Ogólne</button>
+                    <button class="settings-tab" data-tab="voice">Głos</button>
+                    <button class="settings-tab" data-tab="advanced">Zaawansowane</button>
+                    <button class="settings-tab" data-tab="about">O aplikacji</button>
+                </div>
+                
+                <div class="settings-content">
+                    <!-- General Tab -->
+                    <div class="settings-panel active" id="tab-general">
+                        <div class="setting-group">
+                            <h4>Wygląd</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Motyw</span>
+                                    <span class="setting-desc">Wybierz preferowany wygląd</span>
+                                </div>
+                                <select id="themeSelect">
+                                    <option value="dark">Ciemny</option>
+                                    <option value="light">Jasny</option>
+                                    <option value="auto">Automatyczny</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Kompaktowy widok</span>
+                                    <span class="setting-desc">Mniejsze odstępy między wiadomościami</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="compactMode">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <h4>Zachowanie</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Tryb strumieniowania</span>
+                                    <span class="setting-desc">Wyświetlaj odpowiedzi w czasie rzeczywistym</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="streamModeSettings" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Auto-wyszukiwanie</span>
+                                    <span class="setting-desc">Automatycznie szukaj w internecie gdy potrzeba</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="autoWebSearch" checked>
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Voice Tab -->
+                    <div class="settings-panel" id="tab-voice">
+                        <div class="setting-group">
+                            <h4>Text-to-Speech</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Głos asystenta</span>
+                                    <span class="setting-desc">Wybierz głos do odczytywania</span>
+                                </div>
+                                <select id="ttsVoiceSelect">
+                                    <option value="adam">Adam (męski)</option>
+                                    <option value="rachel">Rachel (żeński)</option>
+                                    <option value="clyde">Clyde (męski)</option>
+                                    <option value="domi">Domi (żeński)</option>
+                                    <option value="bella">Bella (żeński)</option>
+                                </select>
+                            </div>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Auto-odczytywanie</span>
+                                    <span class="setting-desc">Automatycznie odczytuj odpowiedzi</span>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" id="autoTTS">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <h4>Speech-to-Text</h4>
+                            <div class="setting-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Język rozpoznawania</span>
+                                    <span class="setting-desc">Język dla nagrywania głosu</span>
+                                </div>
+                                <select id="sttLang">
+                                    <option value="pl">Polski</option>
+                                    <option value="en">English</option>
+                                    <option value="de">Deutsch</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Advanced Tab -->
+                    <div class="settings-panel" id="tab-advanced">
+                        <div class="setting-group">
+                            <h4>Parametry modelu</h4>
+                            <div class="setting-item slider-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Temperatura</span>
+                                    <span class="setting-value" id="tempValue">0.7</span>
+                                </div>
+                                <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7">
+                            </div>
+                            <div class="setting-item slider-item">
+                                <div class="setting-info">
+                                    <span class="setting-label">Max tokens</span>
+                                    <span class="setting-value" id="tokensValue">4096</span>
+                                </div>
+                                <input type="range" id="maxTokens" min="256" max="8192" step="256" value="4096">
+                            </div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <h4>Status serwisów</h4>
+                            <div class="services-grid" id="servicesStatus"></div>
+                        </div>
+                        
+                        <div class="setting-group">
+                            <h4>Dane</h4>
+                            <div class="setting-actions">
+                                <button class="btn btn-outline" id="clearCacheBtn">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg> Wyczyść cache
+                                </button>
+                                <button class="btn btn-outline" id="exportDataBtn">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg> Eksportuj dane
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- About Tab -->
+                    <div class="settings-panel" id="tab-about">
+                        <div class="about-content">
+                            <div class="about-logo">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                                    <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                                    <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                                </svg>
+                            </div>
+                            <h2>Mordzix AI Pro</h2>
+                            <p class="version">Wersja 2.0.0</p>
+                            <p class="about-desc">Zaawansowany asystent AI z pamięcią długoterminową, dostępem do internetu, generowaniem obrazów i wieloma innymi funkcjami.</p>
+                            <div class="about-stats">
+                                <div class="stat">
+                                    <span class="stat-value">171</span>
+                                    <span class="stat-label">Endpointów API</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-value">24/7</span>
+                                    <span class="stat-label">Dostępność</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-value">∞</span>
+                                    <span class="stat-label">Pamięć</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Image Modal -->
+    <div class="modal-overlay" id="imageModal">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Generuj obraz</h3>
+                <button class="modal-close" id="closeImageModal"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Opis obrazu</label>
+                    <textarea id="imagePrompt" rows="3" placeholder="Opisz szczegółowo co chcesz wygenerować..."></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Styl</label>
+                        <select id="imageStyle">
+                            <option value="">Domyślny</option>
+                            <option value="photographic">Fotorealistyczny</option>
+                            <option value="digital-art">Digital Art</option>
+                            <option value="anime">Anime</option>
+                            <option value="3d-model">3D Model</option>
+                            <option value="cinematic">Kinowy</option>
+                            <option value="pixel-art">Pixel Art</option>
+                            <option value="watercolor">Akwarela</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Rozmiar</label>
+                        <select id="imageSize">
+                            <option value="1024x1024">1024×1024 (Kwadrat)</option>
+                            <option value="1024x768">1024×768 (Poziomy)</option>
+                            <option value="768x1024">768×1024 (Pionowy)</option>
+                        </select>
+                    </div>
+                </div>
+                <button class="btn btn-primary btn-block" id="generateImageBtn">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                    Generuj obraz
+                </button>
+                <div class="image-preview" id="imagePreview"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Keyboard Shortcuts Modal -->
+    <div class="modal-overlay" id="keyboardModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2" ry="2"/><path d="M6 8h.001"/><path d="M10 8h.001"/><path d="M14 8h.001"/><path d="M18 8h.001"/><path d="M8 12h.001"/><path d="M12 12h.001"/><path d="M16 12h.001"/><path d="M7 16h10"/></svg> Skróty klawiszowe</h3>
+                <button class="modal-close" id="closeKeyboard"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcuts-list">
+                    <div class="shortcut-item">
+                        <span>Nowa rozmowa</span>
+                        <div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>N</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Paleta poleceń</span>
+                        <div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>K</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Ustawienia</span>
+                        <div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>,</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Szukaj w wiadomościach</span>
+                        <div class="shortcut-keys"><kbd>Ctrl</kbd><kbd>F</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Wyślij wiadomość</span>
+                        <div class="shortcut-keys"><kbd>Enter</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Nowa linia</span>
+                        <div class="shortcut-keys"><kbd>Shift</kbd><kbd>Enter</kbd></div>
+                    </div>
+                    <div class="shortcut-item">
+                        <span>Zamknij modal</span>
+                        <div class="shortcut-keys"><kbd>Esc</kbd></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="/js/api.js?v=20251206"></script>
+    <script src="/js/chat.js?v=20251206"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl+K - Command palette
+            if (e.ctrlKey && e.key === 'k') {
+                e.preventDefault();
+                document.getElementById('commandPalette').classList.toggle('active');
+                document.getElementById('commandInput').focus();
+            }
+            // Ctrl+N - New chat
+            if (e.ctrlKey && e.key === 'n') {
+                e.preventDefault();
+                Chat.createNewSession();
+            }
+            // Ctrl+, - Settings
+            if (e.ctrlKey && e.key === ',') {
+                e.preventDefault();
+                Chat.openSettings();
+            }
+            // Ctrl+F - Search messages
+            if (e.ctrlKey && e.key === 'f') {
+                e.preventDefault();
+                document.getElementById('messagesSearch').classList.toggle('active');
+                document.getElementById('messagesSearchInput').focus();
+            }
+            // Escape - Close modals
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay.active, .command-palette-overlay.active').forEach(el => {
+                    el.classList.remove('active');
+                });
+                document.getElementById('messagesSearch').classList.remove('active');
+                document.getElementById('contextMenu').classList.remove('active');
+            }
+        });
+        
+        // Command palette
+        document.getElementById('commandPalette').addEventListener('click', (e) => {
+            if (e.target.id === 'commandPalette') {
+                e.target.classList.remove('active');
+            }
+        });
+        
+        document.querySelectorAll('.command-item').forEach(item => {
+            item.addEventListener('click', () => {
+                const command = item.dataset.command;
+                document.getElementById('commandPalette').classList.remove('active');
+                
+                switch(command) {
+                    case 'new-chat': Chat.createNewSession(); break;
+                    case 'search-web': 
+                        document.getElementById('messageInput').value = 'Szukaj w internecie: ';
+                        document.getElementById('messageInput').focus();
+                        break;
+                    case 'generate-image': Chat.openImageModal(); break;
+                    case 'code-mode':
+                        document.getElementById('messageInput').value = 'Napisz kod: ';
+                        document.getElementById('messageInput').focus();
+                        break;
+                    case 'settings': Chat.openSettings(); break;
+                    case 'export': Chat.exportConversation(); break;
+                }
+            });
+        });
+        
+        // Quick prompts
+        document.querySelectorAll('.quick-prompt').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.getElementById('messageInput').value = btn.dataset.prompt;
+                document.getElementById('messageInput').focus();
+                document.getElementById('welcomeScreen').style.display = 'none';
+            });
+        });
+        
+        // Settings tabs
+        document.querySelectorAll('.settings-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+            });
+        });
+        
+        // Sliders
+        document.getElementById('temperature')?.addEventListener('input', (e) => {
+            document.getElementById('tempValue').textContent = e.target.value;
+        });
+        document.getElementById('maxTokens')?.addEventListener('input', (e) => {
+            document.getElementById('tokensValue').textContent = e.target.value;
+        });
+        
+        // Theme toggle
+        document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+            const current = document.documentElement.getAttribute('data-theme');
+            const next = current === 'dark' ? 'light' : 'dark';
+            document.documentElement.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+            const icon = document.querySelector('#themeToggleBtn i');
+            icon.setAttribute('data-lucide', next === 'dark' ? 'moon' : 'sun');
+            lucide.createIcons();
+        });
+        
+        // Keyboard modal
+        document.getElementById('keyboardBtn')?.addEventListener('click', () => {
+            document.getElementById('keyboardModal').classList.add('active');
+        });
+        document.getElementById('closeKeyboard')?.addEventListener('click', () => {
+            document.getElementById('keyboardModal').classList.remove('active');
+        });
+        
+        // Messages search toggle
+        document.getElementById('searchMessagesBtn')?.addEventListener('click', () => {
+            document.getElementById('messagesSearch').classList.toggle('active');
+            document.getElementById('messagesSearchInput').focus();
+        });
+        document.getElementById('closeMessagesSearch')?.addEventListener('click', () => {
+            document.getElementById('messagesSearch').classList.remove('active');
+        });
+        
+        // Settings modal
+        document.getElementById('settingsBtn')?.addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.add('active');
+        });
+        document.getElementById('closeSettings')?.addEventListener('click', () => {
+            document.getElementById('settingsModal').classList.remove('active');
+        });
+        document.getElementById('settingsModal')?.addEventListener('click', (e) => {
+            if (e.target.id === 'settingsModal') {
+                e.target.classList.remove('active');
+            }
+        });
+        
+        // Settings tabs
+        document.querySelectorAll('.settings-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                document.querySelectorAll('.settings-tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.settings-panel').forEach(p => p.classList.remove('active'));
+                tab.classList.add('active');
+                document.getElementById('tab-' + tab.dataset.tab)?.classList.add('active');
+            });
+        });
+        
+        // Initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

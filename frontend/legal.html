@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0a0a0a">
+    <title>Mordzix AI - Pisma Urzędowe</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚖️</text></svg>">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        /* Override main styles */
+        html, body {
+            overflow: auto !important;
+            height: auto !important;
+        }
+        
+        /* Legal Module Specific Styles */
+        .legal-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-bottom: 100px;
+        }
+        
+        .legal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 32px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .legal-header h1 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 28px;
+        }
+        
+        .legal-header h1 i {
+            color: var(--accent);
+        }
+        
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all var(--transition);
+        }
+        
+        .back-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        
+        /* Steps */
+        .steps {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 32px;
+        }
+        
+        .step {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-muted);
+            transition: all var(--transition);
+        }
+        
+        .step.active {
+            background: var(--accent-light);
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+        
+        .step.completed {
+            background: var(--bg-secondary);
+            border-color: var(--success);
+        }
+        
+        .step-number {
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-hover);
+            border-radius: 50%;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .step.active .step-number {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .step.completed .step-number {
+            background: var(--success);
+            color: white;
+        }
+        
+        .step-info h3 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .step-info p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        /* Main Content */
+        .legal-content {
+            display: grid;
+            grid-template-columns: 1fr 400px;
+            gap: 24px;
+        }
+        
+        @media (max-width: 900px) {
+            .legal-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* Upload Section */
+        .upload-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+        
+        .section-title i {
+            color: var(--accent);
+        }
+        
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: var(--radius-md);
+            padding: 48px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: var(--accent-light);
+        }
+        
+        .upload-zone i {
+            width: 48px;
+            height: 48px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        
+        .upload-zone h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .upload-zone p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+        
+        .upload-formats {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        
+        .format-badge {
+            padding: 4px 10px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        /* Or Divider */
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin: 24px 0;
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+        
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        
+        /* Text Input */
+        .text-input-section {
+            margin-top: 20px;
+        }
+        
+        .text-input-section textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 16px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            resize: vertical;
+        }
+        
+        .text-input-section textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        /* Analyze Button */
+        .analyze-btn {
+            width: 100%;
+            padding: 14px;
+            margin-top: 20px;
+            background: var(--accent);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all var(--transition);
+        }
+        
+        .analyze-btn:hover {
+            background: var(--accent-hover);
+        }
+        
+        .analyze-btn:disabled {
+            background: var(--bg-hover);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+        
+        /* Sidebar */
+        .legal-sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .info-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+        }
+        
+        .info-card h3 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+        
+        .info-card h3 i {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+        }
+        
+        /* Institution List */
+        .institution-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .institution-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            font-size: 13px;
+        }
+        
+        .institution-item i {
+            width: 16px;
+            height: 16px;
+            color: var(--text-muted);
+        }
+        
+        /* Deadline Calculator */
+        .deadline-form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .deadline-form label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+        
+        .deadline-form input,
+        .deadline-form select {
+            padding: 10px 12px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .deadline-result {
+            margin-top: 12px;
+            padding: 12px;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-sm);
+            text-align: center;
+        }
+        
+        .deadline-result.urgent {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+        }
+        
+        .deadline-date {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        .deadline-result.urgent .deadline-date {
+            color: var(--error);
+        }
+        
+        .deadline-days {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        /* Analysis Result */
+        .analysis-result {
+            display: none;
+            margin-top: 24px;
+            padding: 20px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--accent);
+            border-radius: var(--radius-md);
+        }
+        
+        .analysis-result.active {
+            display: block;
+        }
+        
+        .analysis-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .analysis-header i {
+            width: 24px;
+            height: 24px;
+            color: var(--success);
+        }
+        
+        .analysis-header h3 {
+            font-size: 16px;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        .analysis-item {
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: var(--radius-sm);
+        }
+        
+        .analysis-item label {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+        
+        .analysis-item .value {
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        
+        /* Response Type Selector */
+        .response-types {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 16px 0;
+        }
+        
+        .response-type-btn {
+            padding: 10px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            color: var(--text-secondary);
+            font-size: 13px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .response-type-btn:hover {
+            border-color: var(--accent);
+            color: var(--text-primary);
+        }
+        
+        .response-type-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+        
+        /* Generated Response */
+        .generated-response {
+            display: none;
+            margin-top: 24px;
+        }
+        
+        .generated-response.active {
+            display: block;
+        }
+        
+        .response-content {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .response-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 16px;
+        }
+        
+        .response-actions .btn {
+            flex: 1;
+        }
+        
+        /* Tips */
+        .tips-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .tip-item i {
+            width: 16px;
+            height: 16px;
+            color: var(--success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        /* Loading */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .loading-overlay.active {
+            display: flex;
+        }
+        
+        .loading-content {
+            text-align: center;
+        }
+        
+        .loading-spinner {
+            width: 48px;
+            height: 48px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+    </style>
+</head>
+<body>
+    <div class="legal-container">
+        <!-- Header -->
+        <header class="legal-header">
+            <h1>
+                <i data-lucide="scale"></i>
+                Pisma Urzędowe
+            </h1>
+            <a href="/" class="back-btn">
+                <i data-lucide="arrow-left"></i>
+                Powrót do czatu
+            </a>
+        </header>
+        
+        <!-- Steps -->
+        <div class="steps">
+            <div class="step active" data-step="1">
+                <div class="step-number">1</div>
+                <div class="step-info">
+                    <h3>Wgraj pismo</h3>
+                    <p>Skan lub tekst</p>
+                </div>
+            </div>
+            <div class="step" data-step="2">
+                <div class="step-number">2</div>
+                <div class="step-info">
+                    <h3>Analiza</h3>
+                    <p>Identyfikacja i ekstrakcja</p>
+                </div>
+            </div>
+            <div class="step" data-step="3">
+                <div class="step-number">3</div>
+                <div class="step-info">
+                    <h3>Odpowiedź</h3>
+                    <p>Profesjonalne pismo</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="legal-content">
+            <!-- Left Column -->
+            <div class="upload-section">
+                <h2 class="section-title">
+                    <i data-lucide="upload"></i>
+                    Wgraj pismo do analizy
+                </h2>
+                
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <i data-lucide="file-scan"></i>
+                    <h3>Przeciągnij skan pisma tutaj</h3>
+                    <p>lub kliknij aby wybrać plik</p>
+                    <div class="upload-formats">
+                        <span class="format-badge">JPG</span>
+                        <span class="format-badge">PNG</span>
+                        <span class="format-badge">PDF</span>
+                    </div>
+                    <input type="file" id="fileInput" accept="image/*,application/pdf" hidden>
+                </div>
+                
+                <div class="or-divider">lub wklej tekst pisma</div>
+                
+                <!-- Text Input -->
+                <div class="text-input-section">
+                    <textarea id="documentText" placeholder="Wklej tutaj treść pisma urzędowego...
+
+Przykład:
+NACZELNIK URZĘDU SKARBOWEGO W WARSZAWIE
+ul. Przykładowa 1, 00-001 Warszawa
+
+DECYZJA
+Na podstawie art. 21 § 3 Ordynacji podatkowej..."></textarea>
+                </div>
+                
+                <button class="analyze-btn" id="analyzeBtn">
+                    <i data-lucide="scan"></i>
+                    Analizuj pismo
+                </button>
+                
+                <!-- Analysis Result -->
+                <div class="analysis-result" id="analysisResult">
+                    <div class="analysis-header">
+                        <i data-lucide="check-circle"></i>
+                        <h3>Analiza zakończona</h3>
+                    </div>
+                    
+                    <div class="analysis-grid">
+                        <div class="analysis-item">
+                            <label>Instytucja</label>
+                            <div class="value" id="resultInstitution">-</div>
+                        </div>
+                        <div class="analysis-item">
+                            <label>Typ dokumentu</label>
+                            <div class="value" id="resultDocType">-</div>
+                        </div>
+                        <div class="analysis-item">
+                            <label>Sygnatura</label>
+                            <div class="value" id="resultSignature">-</div>
+                        </div>
+                        <div class="analysis-item">
+                            <label>Kwota</label>
+                            <div class="value" id="resultAmount">-</div>
+                        </div>
+                    </div>
+                    
+                    <h4 style="margin-bottom: 12px;">Wybierz typ odpowiedzi:</h4>
+                    <div class="response-types" id="responseTypes">
+                        <button class="response-type-btn" data-type="odwolanie">Odwołanie</button>
+                        <button class="response-type-btn" data-type="zazalenie">Zażalenie</button>
+                        <button class="response-type-btn" data-type="sprzeciw">Sprzeciw</button>
+                        <button class="response-type-btn" data-type="wniosek">Wniosek</button>
+                        <button class="response-type-btn" data-type="wyjasnenie">Wyjaśnienie</button>
+                        <button class="response-type-btn" data-type="skarga">Skarga</button>
+                    </div>
+                    
+                    <div class="form-group" style="margin-top: 16px;">
+                        <label>Twoje argumenty (opcjonalnie)</label>
+                        <textarea id="userArguments" rows="3" placeholder="Opisz swoją sytuację, argumenty, okoliczności..."></textarea>
+                    </div>
+                    
+                    <button class="analyze-btn" id="generateBtn" style="background: var(--success);">
+                        <i data-lucide="file-text"></i>
+                        Wygeneruj odpowiedź
+                    </button>
+                </div>
+                
+                <!-- Generated Response -->
+                <div class="generated-response" id="generatedResponse">
+                    <h2 class="section-title">
+                        <i data-lucide="file-check"></i>
+                        Wygenerowana odpowiedź
+                    </h2>
+                    <div class="response-content" id="responseContent"></div>
+                    <div class="response-actions">
+                        <button class="btn btn-primary" id="copyBtn">
+                            <i data-lucide="copy"></i>
+                            Kopiuj
+                        </button>
+                        <button class="btn btn-outline" id="downloadBtn">
+                            <i data-lucide="download"></i>
+                            Pobierz .docx
+                        </button>
+                        <button class="btn btn-outline" id="printBtn">
+                            <i data-lucide="printer"></i>
+                            Drukuj
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Sidebar -->
+            <div class="legal-sidebar">
+                <!-- Supported Institutions -->
+                <div class="info-card">
+                    <h3>
+                        <i data-lucide="building-2"></i>
+                        Obsługiwane instytucje
+                    </h3>
+                    <div class="institution-list">
+                        <div class="institution-item">
+                            <i data-lucide="landmark"></i>
+                            <span>Urząd Skarbowy</span>
+                        </div>
+                        <div class="institution-item">
+                            <i data-lucide="heart-pulse"></i>
+                            <span>ZUS</span>
+                        </div>
+                        <div class="institution-item">
+                            <i data-lucide="gavel"></i>
+                            <span>Komornik Sądowy</span>
+                        </div>
+                        <div class="institution-item">
+                            <i data-lucide="scale"></i>
+                            <span>Sąd (cywilny, karny, admin.)</span>
+                        </div>
+                        <div class="institution-item">
+                            <i data-lucide="shield"></i>
+                            <span>Prokuratura</span>
+                        </div>
+                        <div class="institution-item">
+                            <i data-lucide="building"></i>
+                            <span>Urząd Miasta/Gminy</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Deadline Calculator -->
+                <div class="info-card">
+                    <h3>
+                        <i data-lucide="calendar-clock"></i>
+                        Kalkulator terminów
+                    </h3>
+                    <div class="deadline-form">
+                        <div>
+                            <label>Data doręczenia pisma</label>
+                            <input type="date" id="documentDate">
+                        </div>
+                        <div>
+                            <label>Instytucja</label>
+                            <select id="deadlineInstitution">
+                                <option value="urzad_skarbowy">Urząd Skarbowy</option>
+                                <option value="zus">ZUS</option>
+                                <option value="komornik">Komornik</option>
+                                <option value="sad_cywilny">Sąd Cywilny</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Typ odpowiedzi</label>
+                            <select id="deadlineType">
+                                <option value="odwolanie">Odwołanie</option>
+                                <option value="zazalenie">Zażalenie</option>
+                                <option value="sprzeciw_od_nakazu">Sprzeciw od nakazu</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-outline" id="calcDeadlineBtn" style="width: 100%;">
+                            Oblicz termin
+                        </button>
+                        <div class="deadline-result" id="deadlineResult" style="display: none;">
+                            <div class="deadline-date" id="deadlineDate">-</div>
+                            <div class="deadline-days" id="deadlineDays">-</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Tips -->
+                <div class="info-card">
+                    <h3>
+                        <i data-lucide="lightbulb"></i>
+                        Ważne wskazówki
+                    </h3>
+                    <div class="tips-list">
+                        <div class="tip-item">
+                            <i data-lucide="check"></i>
+                            <span>Zawsze wysyłaj listem poleconym za potwierdzeniem odbioru</span>
+                        </div>
+                        <div class="tip-item">
+                            <i data-lucide="check"></i>
+                            <span>Zachowaj kopię pisma i potwierdzenie nadania</span>
+                        </div>
+                        <div class="tip-item">
+                            <i data-lucide="check"></i>
+                            <span>Termin liczy się od następnego dnia po doręczeniu</span>
+                        </div>
+                        <div class="tip-item">
+                            <i data-lucide="check"></i>
+                            <span>Pismo nadane w ostatnim dniu terminu jest złożone w terminie</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <div class="loading-text" id="loadingText">Analizuję pismo...</div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="/js/api.js"></script>
+    <script>
+        // Initialize Lucide
+        lucide.createIcons();
+        
+        // State
+        let analysisData = null;
+        let selectedResponseType = null;
+        
+        // Elements
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const documentText = document.getElementById('documentText');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const analysisResult = document.getElementById('analysisResult');
+        const responseTypes = document.getElementById('responseTypes');
+        const generateBtn = document.getElementById('generateBtn');
+        const generatedResponse = document.getElementById('generatedResponse');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        
+        // Upload Zone
+        uploadZone.addEventListener('click', () => fileInput.click());
+        
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+        
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+        
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files[0]) handleFile(e.target.files[0]);
+        });
+        
+        async function handleFile(file) {
+            showLoading('Przetwarzam skan...');
+            
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                
+                const response = await fetch('/api/legal/upload-scan?token=' + API.getToken(), {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + API.getToken() },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    documentText.value = data.extracted_text;
+                    showToast('Tekst wyodrębniony ze skanu!', 'success');
+                } else {
+                    showToast('Błąd OCR: ' + data.detail, 'error');
+                }
+            } catch (error) {
+                showToast('Błąd: ' + error.message, 'error');
+            }
+            
+            hideLoading();
+        }
+        
+        // Analyze
+        analyzeBtn.addEventListener('click', async () => {
+            const text = documentText.value.trim();
+            if (!text) {
+                showToast('Wklej tekst pisma lub wgraj skan', 'error');
+                return;
+            }
+            
+            showLoading('Analizuję pismo...');
+            
+            try {
+                const formData = new FormData();
+                formData.append('content', text);
+                formData.append('is_image', 'false');
+                
+                const response = await fetch('/api/legal/analyze?token=' + API.getToken(), {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + API.getToken() },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    analysisData = data.analysis;
+                    displayAnalysis(data.analysis);
+                    setStep(2);
+                } else {
+                    showToast('Błąd analizy: ' + data.detail, 'error');
+                }
+            } catch (error) {
+                showToast('Błąd: ' + error.message, 'error');
+            }
+            
+            hideLoading();
+        });
+        
+        function displayAnalysis(analysis) {
+            document.getElementById('resultInstitution').textContent = 
+                analysis.institution?.name || analysis.institution?.type || '-';
+            document.getElementById('resultDocType').textContent = 
+                analysis.document?.type || '-';
+            document.getElementById('resultSignature').textContent = 
+                analysis.document?.key_info?.sygnatura || 'brak';
+            document.getElementById('resultAmount').textContent = 
+                analysis.document?.key_info?.kwota ? analysis.document.key_info.kwota + ' zł' : 'nie dotyczy';
+            
+            analysisResult.classList.add('active');
+            
+            // Highlight suggested response types
+            const suggested = analysis.suggested_responses || [];
+            document.querySelectorAll('.response-type-btn').forEach(btn => {
+                if (suggested.includes(btn.dataset.type)) {
+                    btn.style.borderColor = 'var(--accent)';
+                    btn.style.color = 'var(--accent)';
+                }
+            });
+        }
+        
+        // Response type selection
+        responseTypes.addEventListener('click', (e) => {
+            if (e.target.classList.contains('response-type-btn')) {
+                document.querySelectorAll('.response-type-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                selectedResponseType = e.target.dataset.type;
+            }
+        });
+        
+        // Generate Response
+        generateBtn.addEventListener('click', async () => {
+            if (!selectedResponseType) {
+                showToast('Wybierz typ odpowiedzi', 'error');
+                return;
+            }
+            
+            showLoading('Generuję profesjonalną odpowiedź...');
+            
+            try {
+                const response = await fetch('/api/legal/generate-response?token=' + API.getToken(), {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': 'Bearer ' + API.getToken(),
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        document_analysis: analysisData,
+                        response_type: selectedResponseType,
+                        user_arguments: document.getElementById('userArguments').value,
+                        deadline_extension: false
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    document.getElementById('responseContent').textContent = data.response.content;
+                    generatedResponse.classList.add('active');
+                    setStep(3);
+                    showToast('Odpowiedź wygenerowana!', 'success');
+                } else {
+                    showToast('Błąd: ' + data.detail, 'error');
+                }
+            } catch (error) {
+                showToast('Błąd: ' + error.message, 'error');
+            }
+            
+            hideLoading();
+        });
+        
+        // Copy button
+        document.getElementById('copyBtn').addEventListener('click', () => {
+            const content = document.getElementById('responseContent').textContent;
+            navigator.clipboard.writeText(content);
+            showToast('Skopiowano do schowka!', 'success');
+        });
+        
+        // Print button
+        document.getElementById('printBtn').addEventListener('click', () => {
+            const content = document.getElementById('responseContent').textContent;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <html>
+                <head><title>Pismo</title></head>
+                <body style="font-family: serif; white-space: pre-wrap; padding: 40px;">
+                ${content}
+                </body>
+                </html>
+            `);
+            printWindow.document.close();
+            printWindow.print();
+        });
+        
+        // Deadline Calculator
+        document.getElementById('calcDeadlineBtn').addEventListener('click', async () => {
+            const date = document.getElementById('documentDate').value;
+            const institution = document.getElementById('deadlineInstitution').value;
+            const type = document.getElementById('deadlineType').value;
+            
+            if (!date) {
+                showToast('Wybierz datę doręczenia', 'error');
+                return;
+            }
+            
+            try {
+                const formData = new FormData();
+                formData.append('document_date', date);
+                formData.append('institution', institution);
+                formData.append('response_type', type);
+                
+                const response = await fetch('/api/legal/calculate-deadline?token=' + API.getToken(), {
+                    method: 'POST',
+                    headers: { 'Authorization': 'Bearer ' + API.getToken() },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.ok) {
+                    const result = document.getElementById('deadlineResult');
+                    const dateEl = document.getElementById('deadlineDate');
+                    const daysEl = document.getElementById('deadlineDays');
+                    
+                    dateEl.textContent = data.deadline.deadline_date;
+                    daysEl.textContent = data.deadline.is_expired 
+                        ? 'TERMIN MINĄŁ!' 
+                        : `Pozostało ${data.deadline.days_left} dni`;
+                    
+                    result.style.display = 'block';
+                    result.classList.toggle('urgent', data.deadline.is_urgent || data.deadline.is_expired);
+                }
+            } catch (error) {
+                showToast('Błąd: ' + error.message, 'error');
+            }
+        });
+        
+        // Helpers
+        function setStep(step) {
+            document.querySelectorAll('.step').forEach((el, i) => {
+                el.classList.remove('active', 'completed');
+                if (i + 1 < step) el.classList.add('completed');
+                if (i + 1 === step) el.classList.add('active');
+            });
+        }
+        
+        function showLoading(text) {
+            document.getElementById('loadingText').textContent = text;
+            loadingOverlay.classList.add('active');
+        }
+        
+        function hideLoading() {
+            loadingOverlay.classList.remove('active');
+        }
+        
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle' : type === 'error' ? 'alert-circle' : 'info'}" class="toast-icon"></i>
+                <span class="toast-message">${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons();
+            setTimeout(() => toast.remove(), 4000);
+        }
+        
+        // Initialize Lucide icons
+        if (typeof lucide !== 'undefined') {
+            lucide.createIcons();
+        }
+    </script>
+</body>
+</html>

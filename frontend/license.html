@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mordzix AI PRO - Licencja</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📜</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.1/dist/umd/lucide.min.js"></script>
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        html, body {
+            overflow-y: auto !important;
+            height: auto !important;
+        }
+        
+        .license-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 24px;
+            padding-bottom: 100px;
+        }
+        
+        .license-header {
+            text-align: center;
+            margin-bottom: 48px;
+        }
+        
+        .license-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 24px;
+            box-shadow: 0 20px 40px rgba(16, 163, 127, 0.3);
+        }
+        
+        .license-logo i {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+        
+        .license-header h1 {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .license-header p {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+        
+        .license-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-bottom: 24px;
+        }
+        
+        .license-card h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: var(--accent);
+        }
+        
+        .license-card h2 i {
+            width: 24px;
+            height: 24px;
+        }
+        
+        .license-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 24px 0 12px;
+            color: var(--text-primary);
+        }
+        
+        .license-card p,
+        .license-card li {
+            color: var(--text-secondary);
+            line-height: 1.8;
+            margin-bottom: 12px;
+        }
+        
+        .license-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .license-card li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 0;
+        }
+        
+        .license-card li i {
+            width: 20px;
+            height: 20px;
+            color: var(--success);
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .license-card li.prohibited i {
+            color: var(--error);
+        }
+        
+        .license-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 24px;
+        }
+        
+        .info-item {
+            background: var(--bg-tertiary);
+            padding: 20px;
+            border-radius: var(--radius-md);
+            text-align: center;
+        }
+        
+        .info-item .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .info-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .license-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--accent), #8b5cf6);
+            border-radius: 100px;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all var(--transition);
+            margin-top: 32px;
+        }
+        
+        .back-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+        
+        .signature {
+            margin-top: 40px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+            text-align: center;
+        }
+        
+        .signature p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+        
+        .signature .date {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="license-container">
+        <header class="license-header">
+            <div class="license-logo">
+                <i data-lucide="shield-check"></i>
+            </div>
+            <h1>MORDZIX AI PRO</h1>
+            <p>Umowa licencyjna użytkownika końcowego</p>
+            <div class="license-badge" style="margin-top: 20px;">
+                <i data-lucide="award"></i>
+                Licencja Komercyjna PRO
+            </div>
+        </header>
+        
+        <div class="license-card">
+            <h2><i data-lucide="file-text"></i> Informacje o licencji</h2>
+            
+            <div class="license-info">
+                <div class="info-item">
+                    <div class="label">Wersja</div>
+                    <div class="value">6.0.0 PRO</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Typ licencji</div>
+                    <div class="value">Komercyjna</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Data wydania</div>
+                    <div class="value">05.12.2024</div>
+                </div>
+                <div class="info-item">
+                    <div class="label">Ważność</div>
+                    <div class="value">Bezterminowa</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="license-card">
+            <h2><i data-lucide="check-circle"></i> Prawa licencyjne</h2>
+            
+            <p>Na mocy niniejszej licencji, Licencjobiorca otrzymuje następujące prawa:</p>
+            
+            <ul>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Użytkowanie komercyjne</strong> - prawo do wykorzystania oprogramowania w celach komercyjnych</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Instalacja na serwerze</strong> - prawo do instalacji i uruchomienia na własnym serwerze</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Dostęp do API</strong> - pełny dostęp do wszystkich 186+ endpointów API</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Moduł Legal Office</strong> - generowanie pism urzędowych (US, ZUS, Sąd, Komornik, Prokuratura)</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>System pamięci AI</strong> - multi-warstwowy system STM/LTM z asocjacjami</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Media Module</strong> - TTS (text-to-speech) i generowanie obrazów</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Web Search</strong> - integracja z Tavily, Brave, DuckDuckGo</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Aktualizacje</strong> - dostęp do przyszłych aktualizacji</span>
+                </li>
+                <li>
+                    <i data-lucide="check"></i>
+                    <span><strong>Wsparcie techniczne</strong> - pomoc w konfiguracji i wdrożeniu</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="license-card">
+            <h2><i data-lucide="x-circle"></i> Ograniczenia</h2>
+            
+            <p>Licencjobiorca nie jest uprawniony do:</p>
+            
+            <ul>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span><strong>Odsprzedaży</strong> - sprzedawania lub sublicencjonowania oprogramowania osobom trzecim</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span><strong>Dekompilacji</strong> - dekompilacji, dezasemblacji lub inżynierii wstecznej kodu źródłowego</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span><strong>Usuwania oznaczeń</strong> - usuwania znaków towarowych, oznaczeń praw autorskich</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span><strong>Udostępniania</strong> - publicznego udostępniania kodu źródłowego</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="license-card">
+            <h2><i data-lucide="scale"></i> Moduł prawny - zastrzeżenia</h2>
+            
+            <p>Moduł <strong>Legal Office</strong> (Pisma Urzędowe) służy wyłącznie jako narzędzie pomocnicze:</p>
+            
+            <ul>
+                <li>
+                    <i data-lucide="alert-triangle" style="color: var(--warning);"></i>
+                    <span>Wygenerowane pisma mają charakter <strong>informacyjny i pomocniczy</strong></span>
+                </li>
+                <li>
+                    <i data-lucide="alert-triangle" style="color: var(--warning);"></i>
+                    <span>Nie stanowią porady prawnej w rozumieniu ustawy o radcach prawnych i adwokaturze</span>
+                </li>
+                <li>
+                    <i data-lucide="alert-triangle" style="color: var(--warning);"></i>
+                    <span>Przed złożeniem pisma urzędowego zaleca się konsultację z prawnikiem</span>
+                </li>
+                <li>
+                    <i data-lucide="alert-triangle" style="color: var(--warning);"></i>
+                    <span>Licencjodawca nie ponosi odpowiedzialności za skutki prawne użycia wygenerowanych pism</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="license-card">
+            <h2><i data-lucide="shield"></i> Wyłączenie odpowiedzialności</h2>
+            
+            <p>Oprogramowanie jest dostarczane "TAK JAK JEST" (AS IS), bez jakichkolwiek gwarancji wyraźnych lub dorozumianych.</p>
+            
+            <h3>Licencjodawca nie ponosi odpowiedzialności za:</h3>
+            <ul>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span>Szkody bezpośrednie, pośrednie, przypadkowe lub wtórne</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span>Utratę danych, zysków lub przerwy w działalności</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span>Błędy w odpowiedziach generowanych przez AI</span>
+                </li>
+                <li class="prohibited">
+                    <i data-lucide="x"></i>
+                    <span>Decyzje podjęte na podstawie wygenerowanych treści</span>
+                </li>
+            </ul>
+        </div>
+        
+        <div class="license-card">
+            <h2><i data-lucide="copyright"></i> Prawa autorskie</h2>
+            
+            <p>Mordzix AI PRO © 2024. Wszelkie prawa zastrzeżone.</p>
+            
+            <p>Oprogramowanie, kod źródłowy, dokumentacja, interfejs użytkownika oraz wszystkie materiały towarzyszące są chronione prawem autorskim i stanowią własność Licencjodawcy.</p>
+            
+            <div class="signature">
+                <p>Data wejścia w życie: <span class="date">05 grudnia 2024</span></p>
+                <p>Wersja umowy: 1.0</p>
+            </div>
+        </div>
+        
+        <div style="text-align: center;">
+            <a href="/" class="back-btn">
+                <i data-lucide="arrow-left"></i>
+                Powrót do aplikacji
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

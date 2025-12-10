@@ -1,0 +1,22 @@
+[0;1;34m# /etc/systemd/system/mordzix.service[0m
+[Unit]
+Description=Mordzix AI API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=root
+Group=root
+WorkingDirectory=/root/mordzix-ai
+EnvironmentFile=/root/mordzix-ai/.env
+ExecStart=/root/mordzix-ai/.venv/bin/uvicorn core.app:app --host 0.0.0.0 --port 8080 --log-level info
+Restart=always
+RestartSec=2
+KillSignal=SIGTERM
+TimeoutStopSec=10
+LimitNOFILE=65535
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

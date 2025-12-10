@@ -1,0 +1,1 @@
+{"prompt": "Co to jest RAG i jak działa?", "chosen": "RAG = Retrieval-Augmented Generation: najpierw wyszukujesz kontekst w bazie/indeksie, potem podajesz go do modelu generującego. Dzięki temu odpowiedzi są aktualne i osadzone w danych.", "rejected": "To kolor rag w CSS.", "critique": "Model pomylił skrót; brakowało kontekstu retrieval."}

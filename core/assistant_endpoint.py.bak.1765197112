@@ -1,0 +1,1041 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+assistant_endpoint.py — stabilny endpoint czatu + stream + autonauka
+
+Poprawki i rozszerzenia:
+- 🔐 AUTH_TOKEN: egzekwowanie (REQUIRE_AUTH=1) z opcją dev (ALLOW_PLACEHOLDER_AUTH=1)
+- 🗒️ Fallbacki logują – brak „cichego” połknięcia wyjątków
+- 💾 save_message fallback: zapis do WORKSPACE/fallback_messages.jsonl
+- 🧾 ChatRequest: __str__/__repr__ (szczupłe logi)
+- 👤 user_id: anon-<hash(IP|UA)> gdy CHAT_ALLOW_ANON=1 (zamiast dzielonego „default”)
+- 🔎 Web: tylko jawne triggery PL/EN (+ heurystyka rok/dziś/teraz, +ENV)
+- 📎 Załączniki: .txt/.pdf/.docx/obrazy/binary (limity z ENV)
+- 🧵 Streaming: czysty SSE (start/chunk/complete/error) + timeout
+- 🛡️ Guard anty-halucynacji wstrzykiwany tylko gdy rzeczywiście dodajemy web_ctx
+- 🧪 Proste testy: _should_use_web_from_text, _find_trigger_phrase, _derive_anon_user_id, _fallback_save_message_jsonl
+"""
+
+from typing import List, Dict, Any, Optional, Tuple, AsyncIterator
+from fastapi import APIRouter, Request, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from datetime import datetime
+import os, json, hashlib, re, time
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Logi
+
+try:
+    from core.helpers import log_warning, log_info
+except Exception as e:
+    def log_info(msg: str): print(msg)
+    def log_warning(msg: str): print(msg)
+    print(f"[helpers:fallback] {e}")
+
+# Bezpieczeństwo
+try:
+    from core.security import security_manager, get_client_ip
+except Exception as e:
+    log_warning(f"[SEC] core.security not available, using fallback: {e}")
+    class _SecFB:
+        def check_rate_limit(self, *a, **k): return True
+        def record_failed_attempt(self, *a, **k): log_warning("[SEC] record_failed_attempt (fallback)")
+    security_manager = _SecFB()
+    def get_client_ip(req: Request):
+        return (getattr(getattr(req, "client", None), "host", None)
+                or req.headers.get("x-forwarded-for","0.0.0.0").split(",")[0].strip())
+
+# Cognitive Engine
+try:
+    from core.cognitive_engine import cognitive_engine
+except Exception as e:
+    cognitive_engine = None
+    log_warning(f"[COGNITIVE] cognitive_engine not available: {e}")
+
+# LLM streaming
+try:
+    from .llm import call_llm_stream_with_fallback
+except Exception as e:
+    call_llm_stream_with_fallback = None
+    log_warning(f"[LLM] Streaming unavailable (fallback): {e}")
+
+# Memory store — głośny fallback do JSONL
+def _fallback_save_message_jsonl(uid: str, role: str, content: str, tags=None):
+    try:
+        from pathlib import Path
+        workspace = Path(os.getenv("WORKSPACE", "."))
+        f = workspace / "fallback_messages.jsonl"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        rec = {
+            "ts": datetime.utcnow().isoformat(),
+            "user_id": uid,
+            "role": role,
+            "content": content,
+            "tags": tags or [],
+        }
+        with f.open("a", encoding="utf-8") as fp:
+            fp.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        log_warning(f"[MEMSTORE:fallback] message stored -> {f}")
+    except Exception as e:
+        log_warning(f"[MEMSTORE:fallback] write failed: {e}")
+
+try:
+    from .memory_store import save_message as _save_message_low
+    def save_message(uid, role, content, tags=None):
+        try:
+            _save_message_low(uid, role, content, tags=tags or [])
+        except Exception as e:
+            log_warning(f"[MEMSTORE] save_message failed: {e} — using fallback JSONL")
+            _fallback_save_message_jsonl(uid, role, content, tags)
+except Exception as e:
+    log_warning(f"[MEMSTORE] memory_store not available: {e} — using fallback JSONL")
+    def save_message(uid, role, content, tags=None):
+        _fallback_save_message_jsonl(uid, role, content, tags)
+
+# Intent detector (fallback)
+try:
+    from .intent_detector import detect_intent, get_mode_prompt_addon
+except Exception as e:
+    log_warning(f"[INTENT] intent_detector not available: {e}")
+    def detect_intent(_text: str):
+        class _I:
+            mode = os.getenv("DEFAULT_INTENT_MODE", "casual")
+            needs_web_search = False
+            tool_call = None
+            tool_params = None
+            tool_description = ""
+        return _I()
+    def get_mode_prompt_addon(_mode: str) -> str:
+        return ""
+
+# ────────────────────────────────────────────────────────────────────────────────
+# ENV helpers
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name)
+    if raw is None or raw.strip() == "":
+        return default
+    try:
+        v = int(raw.strip())
+        return v if v > 0 else default
+    except Exception:
+        log_warning(f"[ENV] Invalid int for {name}='{raw}', using {default}")
+        return default
+
+def _env_bool(name: str, default: bool) -> bool:
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    val = raw.strip().lower()
+    if val in ("1","true","yes","y","on"): return True
+    if val in ("0","false","no","n","off"): return False
+    log_warning(f"[ENV] Invalid bool for {name}='{raw}', using {default}")
+    return default
+
+STREAM_TIMEOUT_S             = _env_int("CHAT_STREAM_TIMEOUT_S", 120)
+WEB_MAX_RESULTS              = _env_int("CHAT_WEB_MAX_RESULTS", 8)
+ALLOW_FORCE_WEB              = _env_bool("CHAT_ALLOW_FORCE_WEB", False)
+
+REQUIRE_AUTH                 = _env_bool("REQUIRE_AUTH", True)
+ALLOW_PLACEHOLDER_AUTH       = _env_bool("ALLOW_PLACEHOLDER_AUTH", False)
+CHAT_ALLOW_ANON              = _env_bool("CHAT_ALLOW_ANON", False)
+
+ATTACH_TEXT_LIMIT_CHARS      = _env_int("ATTACH_TEXT_LIMIT_CHARS", 15000)
+ATTACH_PDF_MAX_PAGES         = _env_int("ATTACH_PDF_MAX_PAGES", 10)
+ATTACH_PDF_CHARS_PER_PAGE    = _env_int("ATTACH_PDF_CHARS_PER_PAGE", 3000)
+ATTACH_DOCX_LIMIT_CHARS      = _env_int("ATTACH_DOCX_LIMIT_CHARS", 10000)
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Modele
+
+class Message(BaseModel):
+    role: str
+    content: str
+    attachments: Optional[List[Dict[str, Any]]] = []
+
+class ChatRequest(BaseModel):
+    messages: List[Message]
+    user_id: Optional[str] = "default"  # realnie nadpisywane z token/IP+UA
+    session_id: Optional[str] = None
+    model: Optional[str] = None
+    use_memory: bool = True
+    use_research: bool = True
+    internet_allowed: Optional[bool] = True
+    web_search: Optional[bool] = None   # tylko do logów – decyzja po tekście
+    auto_learn: Optional[bool] = True
+    use_batch_processing: Optional[bool] = True
+    attachments: Optional[List[Dict[str, Any]]] = []
+    # rozszerzenia
+    force_web: Optional[bool] = None
+    debug: Optional[bool] = False
+
+    def __str__(self) -> str:
+        mcnt = len(self.messages or [])
+        attc = len(self.attachments or [])
+        return (f"ChatRequest(msgs={mcnt}, session={self.session_id}, model={self.model}, "
+                f"internet_allowed={self.internet_allowed}, force_web={self.force_web}, "
+                f"web_search={self.web_search}, attachments={attc})")
+
+    __repr__ = __str__
+
+class ChatResponse(BaseModel):
+    ok: bool
+    answer: str
+    sources: Optional[List[Dict[str, Any]]] = []
+    metadata: Dict[str, Any] = {}
+
+# ────────────────────────────────────────────────────────────────────────────────
+router = APIRouter(prefix="/api/chat")
+
+# Auth
+AUTH_TOKEN = os.getenv("AUTH_TOKEN", "__CHANGE_ME_AUTH_TOKEN__")
+if REQUIRE_AUTH and AUTH_TOKEN == "__CHANGE_ME_AUTH_TOKEN__" and not ALLOW_PLACEHOLDER_AUTH:
+    log_warning("[AUTH] AUTH_TOKEN is default placeholder. Set AUTH_TOKEN or ALLOW_PLACEHOLDER_AUTH=1 (DEV ONLY).")
+    raise RuntimeError("AUTH_TOKEN not configured")
+
+# Limity
+RATE_LIMIT_CHAT = 60
+RATE_LIMIT_CHAT_STREAM = 60
+MAX_MESSAGE_LENGTH = 50000
+MAX_MESSAGES_COUNT = 100
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auth + rate limit
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
+
+def _derive_anon_user_id(req: Request) -> str:
+    ip = get_client_ip(req)
+    ua = req.headers.get("User-Agent", "-")
+    mat = f"{ip}|{ua}".encode()
+    return "anon-" + hashlib.sha256(mat).hexdigest()[:16]
+
+def _get_user_id(req: Request, token: Optional[str]) -> str:
+    if token:
+        return _hash_token(token)
+    return _derive_anon_user_id(req) if CHAT_ALLOW_ANON else "default"
+
+def _auth_with_rate_limit(req: Request, limit: int) -> str:
+    client_ip = get_client_ip(req)
+    path = req.url.path
+    if not security_manager.check_rate_limit(client_ip, path, limit):
+        log_warning(f"[CHAT] Rate limit exceeded for {client_ip} on {path}")
+        raise HTTPException(429, "Rate limit exceeded. Try later.")
+
+    auth = req.headers.get("Authorization", "")
+    token = auth.replace("Bearer ", "").strip() if auth.startswith("Bearer ") else ""
+
+    if REQUIRE_AUTH and token != AUTH_TOKEN:
+        if CHAT_ALLOW_ANON and token == "":
+            uid = _get_user_id(req, token)
+            log_warning(f"[AUTH] Anonymous access allowed → {uid}")
+            return uid
+        security_manager.record_failed_attempt(client_ip)
+        raise HTTPException(401, "Unauthorized")
+
+    return _get_user_id(req, token)
+
+def _validate_session_ownership(session_id: Optional[str], user_id: str):
+    if not session_id:
+        return
+    try:
+        from .sessions import verify_session_ownership
+        if not verify_session_ownership(session_id, user_id):
+            raise HTTPException(403, "Access denied: you don't own this session")
+    except ImportError as e:
+        log_warning(f"[SESSIONS] verify_session_ownership not available: {e}")
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Web triggers — jawne słowa/zwroty (PL/EN)
+
+
+_POS = [
+    # PL — polecenia / wyszukiwanie
+    r"sprawd[źz]", r"sprawdzisz", r"wyszukaj", r"szukaj",
+    r"przeszukaj", r"odszukaj", r"znajd[źz]", r"wygoogluj",
+    r"poszukaj", r"przejrzyj", r"przekop",
+    r"w (internecie|sieci|necie)", r"online",
+    # aktualność / dane bieżące
+    r"aktualn(e|y|a)", r"najnowsz(e|y|a)", r"na bieżąco",
+    r"dzi(si|ś)aj", r"wczoraj", r"teraz", r"przed chwil[ąa]",
+    # sport / rynki / pogoda
+    r"wynik (meczu|spotkania)", r"terminarz", r"tabela",
+    r"kurs( (usd|eur|pln|btc|eth))?", r"notowani(a|e)",
+    r"cen(y|a)", r"por[óo]wnaj cen(y|e)", r"recenzj(e|a)", r"ofert(y|a)",
+    r"pogoda",
+    # weryfikacja / źródła
+    r"zweryfikuj", r"potwierd[źz]",
+    r"poka[żz] [śs]r[óo]d[łl]a", r"podaj linki?", r"daj [śs]r[óo]d[łl]a",
+    r"zr[óo]b research", r"research",
+    # EN
+    r"search", r"look up", r"google it", r"find",
+    r"check (online|on the web)", r"verify", r"double[- ]check",
+    r"show sources?", r"give me links?",
+    r"latest", r"current", r"news",
+    r"result", r"score", r"fixture(s)?", r"standings?",
+    r"price(s)?", r"rates?", r"weather"
+]
+
+\b",
+    r"\bsprawdzisz\b",
+    r"\bwyszukaj\b",
+    r"\bposzukaj\b",
+    r"\bprzeszukaj\b",
+    r"\bprzejrzyj\b",
+    r"\bprzekop\b",
+    r"\bwygoogluj\b",
+    r"\bgoogle\b",
+    r"\bznajd[źz]\b",
+    r"\bodszukaj\b",
+    r"\bw (internecie|sieci|necie)\b",
+    r"\bonline\b",
+    r"\bnajnowsz(e|y|a)\b",
+    r"\baktualn(e|y|a)\b",
+    r"\bdzi(si|ś)aj\b",
+    r"\bteraz\b",
+    r"\bwczoraj\b",
+    r"\bwynik (meczu|spotkania)\b",
+    r"\bterminarz\b",
+    r"\btabela\b",
+    r"\bskłady?\b",
+    r"\bkurs( (usd|eur|pln|btc|eth))?\b",
+    r"\bnotowani(a|e)\b",
+    r"\bcena(y)?\b",
+    r"\bpor[óo]wnaj cen(y|e)\b",
+    r"\brecenzj(e|a)\b",
+    r"\bofert(y|a)\b",
+    r"\bpogoda\b",
+    r"\bpoka[żz] (źr[óo]dła|linki?)\b",
+    r"\bpodaj linki?\b",
+    r"\bzweryfikuj\b",
+    r"\bpotwierd[źz]\b",
+    r"\bzr[óo]b research\b",
+    r"\bresearch\b",
+    r"\bsearch\b",
+    r"\blook up\b",
+    r"\bfind\b",
+    r"\bgoogle it\b",
+    r"\bcheck (online|on the web)\b",
+    r"\bverify\b",
+    r"\bdouble[- ]check\b",
+    r"\bshow sources?\b",
+    r"\bgive me links?\b",
+    r"\blatest\b",
+    r"\bcurrent\b",
+    r"\bnews\b",
+    r"\bscore\b",
+    r"\bresult\b",
+    r"\bfixture(s)?\b",
+    r"\bstanding(s)?\b",
+    r"\bprice(s)?\b",
+    r"\brate(s)?\b",
+    r"\bweather\b",
+]\b", r"\bsprawdzisz\b", r"\bwyszukaj\b", r"\bszukaj\b", r"\bprzeszukaj\b",
+    r"\bodszukaj\b", r"\bznajd[źz]\b", r"\bwygoogluj\b", r"\bgoogle\b", r"\bprzejrzyj\b",
+    r"\bpopatrz w sieci\b", r"\bw (internecie|necie|sieci)\b", r"\bonline\b",
+    # aktualność / dane bieżące
+    r"\baktualn(e|y|a)\b", r"\bnajnowsz(e|y|a)\b", r"\bna bieżąco\b", r"\bteraz\b",
+    r"\bdzi(si|ś)aj\b", r"\bwczoraj\b", r"\bprzed chwil[ąa]\b",
+    # sport/rynki/ceny
+    r"\bwynik meczu\b", r"\bterminarz\b", r"\btabela\b", r"\bkurs(y)?\b", r"\bcena(y)?\b",
+    r"\bnotowani(a|e)\b", r"\bpogoda\b", r"\bpor[óo]wnaj cen(y|e)\b", r"\bofert(y|a)\b", r"\brecenzj(e|a)\b",
+    # „zrób research”, „zweryfikuj”
+    r"\bzr[óo]b research\b", r"\bresearch\b", r"\bzweryfikuj\b", r"\bpotwierd[źz]\b",
+    r"\bpoka[żz] ([śs]|s)r[óo]d[łl]a\b", r"\bpodaj linki?\b", r"\bdaj [śs]r[óo]d[łl]a\b",
+    # EN
+    r"\bsearch\b", r"\blook up\b", r"\bgoogle it\b", r"\bfind\b", r"\bcheck online\b",
+    r"\bcheck on the web\b", r"\blatest\b", r"\bcurrent\b", r"\bnews\b", r"\bresult\b",
+    r"\bscore\b", r"\bprices?\b", r"\brates?\b", r"\bweather\b", r"\bgive me links?\b",
+    r"\bshow sources?\b", r"\bverify\b", r"\bdouble[- ]check\b", r"\bresearch it\b",
+]
+
+
+_NEG = [
+    # PL
+    r"bez (internetu|sieci|neta)", r"offline",
+    r"nie (sprawdzaj|wyszukuj|szukaj)", r"niczego nie sprawdzaj",
+    r"nie korzystaj z (sieci|internetu)",
+    # EN
+    r"no internet", r"offline only",
+    r"don'?t (search|use (the )?web)", r"no (web|internet)"
+]
+
+)",
+    r"nie wyszukuj",
+    r"nie szukaj",
+    r"bez neta",
+    r"niczego nie sprawdzaj",
+    r"no internet",
+    r"offline only",
+    r"don'?t (search|use( the)? web)",
+    r"no web"
+])",
+    r"nie wyszukuj",
+    r"nie szukaj",
+    r"bez neta",
+    r"niczego nie sprawdzaj",
+    r"no internet",
+    r"offline only",
+    r"don'?t (search|use( the)? web)",
+    r"no web"
+])\b", r"\bnie wyszukuj\b",
+    r"\bnie szukaj\b", r"\bbez neta\b", r"\bniczego nie sprawdzaj\b",
+    # EN
+    r"\bno internet\b", r"\boffline only\b", r"\bdon'?t (search|use web)\b", r"\bno web\b",
+]
+
+# dodatki z ENV (po przecinku)
+_POS += [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_POS","").split(",") if p.strip()]
+_NEG += [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_NEG","").split(",") if p.strip()]
+
+_POS_RE = [re.compile(p, re.IGNORECASE) for p in _POS]
+_NEG_RE = [re.compile(p, re.IGNORECASE) for p in _NEG]
+
+def _sanitize_text(t: str) -> str:
+    t = (t or "").replace("\u200b"," ").replace("\u2060"," ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+def _find_trigger_phrase(text: str) -> Tuple[Optional[str], Optional[str]]:
+    for rx in _NEG_RE:
+        m = rx.search(text)
+        if m:
+            return (m.group(0), "negative_trigger")
+    for rx in _POS_RE:
+        m = rx.search(text)
+        if m:
+            return (m.group(0), "explicit_trigger")
+    return (None, None)
+
+def _should_use_web_from_text(text: str, internet_allowed: Optional[bool], force_web: Optional[bool]) -> Tuple[bool, str, Optional[str]]:
+    if internet_allowed is False:
+        return (False, "disabled_by_flag", None)
+    t = _sanitize_text(text)
+    if not t:
+        return (False, "no_text", None)
+    matched, reason = _find_trigger_phrase(t)
+    if reason == "negative_trigger":
+        return (False, reason, matched)
+    if reason == "explicit_trigger":
+        return (True, reason, matched)
+    if ALLOW_FORCE_WEB and bool(force_web) is True:
+        return (True, "force_web_flag", None)
+    # heurystyka: rok lub „dziś/teraz”
+    if re.search(r"\b20\d{2}\b", t) or re.search(r"\b(dzi[śs]|teraz)\b", t, re.I):
+        return (True, "heuristics:year/timeword", None)
+    return (False, "no_trigger", None)
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auto tools
+
+async def _execute_auto_tool(endpoint: str, params: Dict[str, Any], user_message: str) -> Optional[str]:
+    try:
+        import httpx
+    except Exception as e:
+        log_warning(f"[AUTO_TOOL] httpx not available: {e}")
+        return None
+    try:
+        if endpoint.startswith('/api/fashion'):
+            params.setdefault('brand',''); params.setdefault('item_type','')
+            params.setdefault('condition','bardzo dobry'); params.setdefault('platform','vinted')
+            params.setdefault('details', user_message)
+        elif endpoint.startswith('/api/auction'):
+            params.setdefault('title', user_message[:100]); params.setdefault('description', user_message)
+            params.setdefault('category','moda')
+        elif endpoint.startswith('/api/travel'):
+            params.setdefault('destination',''); params.setdefault('origin','Warszawa')
+        elif endpoint.startswith('/api/hacker'):
+            params.setdefault('target',''); params.setdefault('ports','common')
+        elif endpoint.startswith('/api/legal'):
+            params.setdefault('content', user_message); params.setdefault('document_type','pismo')
+        elif endpoint.startswith('/api/negocjator'):
+            params.setdefault('opis', user_message); params.setdefault('kwota', 0)
+        elif endpoint.startswith('/api/programista'):
+            params.setdefault('code',''); params.setdefault('language','python'); params.setdefault('prompt', user_message)
+        elif endpoint.startswith('/api/writing'):
+            params.setdefault('topic', user_message); params.setdefault('tone','professional')
+        elif endpoint.startswith('/api/nlp'):
+            params.setdefault('text', user_message)
+        elif endpoint.startswith('/api/memory'):
+            params.setdefault('content', user_message); params.setdefault('query', user_message)
+        elif endpoint.startswith('/api/media'):
+            params.setdefault('prompt', user_message)
+        elif endpoint.startswith('/api/research'):
+            params.setdefault('query', user_message)
+
+        async with httpx.AsyncClient(timeout=30) as client:
+            r = await client.post("http://127.0.0.1:8080"+endpoint, json=params, headers={"Authorization": f"Bearer {AUTH_TOKEN}"})
+            if r.status_code != 200:
+                log_warning(f"[AUTO_TOOL] HTTP {r.status_code}: {r.text[:200]}")
+                return None
+            try:
+                data = r.json()
+            except Exception:
+                return r.text[:1000]
+            return _format_tool_result(endpoint, data, user_message)
+    except Exception as e:
+        log_warning(f"[AUTO_TOOL] Error: {e}")
+        return None
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Format wyników tools/web
+
+def _format_tool_result(endpoint: str, data: Dict[str, Any], user_message: str = "") -> str:
+    # FASHION
+    if '/fashion/description' in endpoint and data.get('success'):
+        return ("📝 WYGENEROWANY OPIS AUKCJI:\n\n"
+                f"**Tytuł:** {data.get('title','Brak')}\n\n"
+                f"**Opis:**\n{data.get('description','Brak')}\n\n"
+                f"**Tagi:** {', '.join(data.get('tags',[]))}\n"
+                f"**Hashtagi:** {' '.join(data.get('hashtags',[]))}")
+    if '/fashion/price' in endpoint and data.get('success'):
+        rng = data.get('price_range',{}) ; factors = "\n".join('• '+str(f) for f in data.get('factors',[]))
+        return ("💰 WYCENA PRZEDMIOTU:\n\n"
+                f"**Szacowana cena:** {data.get('estimated_price',0)} PLN\n"
+                f"**Zakres:** {rng.get('min',0)} - {rng.get('max',0)} PLN\n\n"
+                f"**Czynniki wpływające:**\n{factors}")
+    if '/fashion/outfit' in endpoint and data.get('success'):
+        o = data.get('outfit',{}) ; items = "\n".join('• '+str(i) for i in o.get('suggested_items',[]))
+        return ("👔 PROPOZYCJA STYLIZACJI:\n\n"
+                f"**Okazja:** {o.get('occasion','Ogólna')}\n**Styl:** {o.get('style','Casual')}\n\n"
+                f"**Elementy:**\n{items}\n\n"
+                f"**Paleta kolorów:** {', '.join(o.get('color_palette',[]))}\n"
+                f"**Tip:** {o.get('weather_tip','')}")
+    # AUCTION
+    if '/auction/analyze' in endpoint and data.get('success'):
+        sugg = "\n".join('• '+str(s) for s in (data.get('title_analysis',{}) or {}).get('suggestions',[])[:5])
+        return ("📊 ANALIZA AUKCJI:\n\n"
+                f"**Ocena:** {data.get('grade','?')} ({data.get('overall_score',0)}/100 pkt)\n\n"
+                f"**Tytuł:** {(data.get('title_analysis',{}) or {}).get('score',0)}/25 pkt\n"
+                f"**Opis:** {(data.get('description_analysis',{}) or {}).get('score',0)}/35 pkt\n\n"
+                f"**Sugestie:**\n{sugg}")
+    # TRAVEL
+    if '/travel' in endpoint:
+        r = (data.get('results') or [data])[0]
+        return ("✈️ PROPOZYCJA PODRÓŻY:\n\n"
+                f"**Destynacja:** {r.get('destination', r.get('name','Nieznana'))}\n"
+                f"**Cena:** {r.get('price', r.get('estimated_price','N/A'))} PLN\n"
+                f"**Czas trwania:** {r.get('duration','7 dni')}\n\n"
+                f"{r.get('description','')}")
+    # HACKER
+    if '/hacker/portscan' in endpoint and data.get('success'):
+        ports = data.get('open_ports',[])
+        listing = "\n".join(f"  • Port {p.get('port')}: {p.get('service','?')}" for p in ports[:10])
+        return ("🔍 WYNIK SKANOWANIA PORTÓW:\n\n"
+                f"**Target:** {data.get('target','?')}\n**Czas skanowania:** {data.get('scan_time','?')}s\n\n"
+                f"**Otwarte porty:**\n{listing if ports else '  Brak otwartych portów'}")
+    if '/hacker/recon' in endpoint and data.get('success'):
+        return ("🕵️ REKONESANS:\n\n"
+                f"**Target:** {data.get('target','?')}\n**DNS:** {data.get('dns',{})}\n"
+                f"**WHOIS:** {str(data.get('whois',{}))[:300]}\n"
+                f"**Tech Stack:** {', '.join(data.get('tech_stack',[]))}")
+    if '/hacker/headers' in endpoint and data.get('success'):
+        hdrs = data.get('headers',{}) or {}
+        lines = "\n".join(f"  • {k}: {'✓' if (v or {}).get('present') else '✗'}" for k,v in hdrs.items())
+        return ("🛡️ ANALIZA NAGŁÓWKÓW:\n\n"
+                f"**URL:** {data.get('url','?')}\n**Score:** {data.get('score',0)}/100\n\n"
+                f"**Nagłówki:**\n{lines}")
+    # LEGAL
+    if '/legal/generate' in endpoint and data.get('success'):
+        return "⚖️ WYGENEROWANE PISMO:\n\n"+data.get('response', data.get('content','Brak treści'))
+    if '/legal/analyze' in endpoint and data.get('success'):
+        return ("📋 ANALIZA PISMA:\n\n"
+                f"**Typ:** {data.get('document_type','?')}\n**Nadawca:** {data.get('sender','?')}\n"
+                f"**Termin:** {data.get('deadline','Brak')}\n\n"
+                f"**Podsumowanie:**\n{data.get('summary', data.get('analysis','Brak analizy'))}")
+    if '/legal/deadline' in endpoint:
+        return ("⏰ OBLICZONY TERMIN:\n\n"
+                f"**Termin:** {data.get('deadline', data.get('date','?'))}\n"
+                f"**Dni do terminu:** {data.get('days_left','?')}")
+    # NEGOCJATOR
+    if '/negocjator/przedawnienie' in endpoint:
+        return ("📅 ANALIZA PRZEDAWNIENIA:\n\n"
+                f"**Status:** {data.get('status','?')}\n"
+                f"**Data przedawnienia:** {data.get('data_przedawnienia','?')}\n"
+                f"**Czy przedawniony:** {'TAK ✓' if data.get('przedawniony') else 'NIE ✗'}\n\n"
+                f"{data.get('opis','')}")
+    if '/negocjator/ugody' in endpoint:
+        return "🤝 PROPOZYCJA UGODY:\n\n"+data.get('propozycja', data.get('content','Brak propozycji'))
+    if '/negocjator/szanse' in endpoint:
+        return ("⚖️ OCENA SZANS:\n\n"
+                f"**Szanse na wygraną:** {data.get('szanse','?')}%\n"
+                f"**Rekomendacja:** {data.get('rekomendacja','?')}\n\n"
+                f"{data.get('uzasadnienie','')}")
+    # PROGRAMISTA
+    if '/programista/execute' in endpoint:
+        out = data.get('output', data.get('result', data.get('stdout','Brak wyniku')))
+        err = data.get('error', data.get('stderr',''))
+        return "💻 WYNIK WYKONANIA:\n\n```\n"+str(out)+"\n```\n"+(f"**Błąd:** {err}" if err else "")
+    if '/programista/analyze' in endpoint or '/programista/explain' in endpoint:
+        return "🔍 ANALIZA KODU:\n\n"+str(data.get('analysis', data.get('explanation', data.get('result','Brak analizy'))))
+    if '/programista/debug' in endpoint:
+        return ("🐛 DEBUGOWANIE:\n\n"
+                f"**Problem:** {data.get('issue', data.get('problem','?'))}\n"
+                f"**Rozwiązanie:** {data.get('solution', data.get('fix','?'))}\n\n"
+                "**Poprawiony kod:**\n```\n"+str(data.get('fixed_code',''))+"\n```")
+    if '/programista/generate' in endpoint:
+        return "💻 WYGENEROWANY KOD:\n\n```"+str(data.get('language',''))+"\n"+str(data.get('code', data.get('result','Brak kodu')))+"\n```"
+    # WRITING
+    if '/writing' in endpoint:
+        return "✍️ WYGENEROWANY TEKST:\n\n"+str(data.get('content', data.get('text', data.get('result','Brak tekstu'))))
+    # NLP
+    if '/nlp/sentiment' in endpoint:
+        return ("😊 ANALIZA SENTYMENTU:\n\n"
+                f"**Wynik:** {data.get('sentiment','?')}\n**Score:** {data.get('score','?')}\n"
+                f"**Emocje:** {', '.join(data.get('emotions',[]))}")
+    if '/nlp/summarize' in endpoint:
+        return "📝 STRESZCZENIE:\n\n"+str(data.get('summary', data.get('result','Brak streszczenia')))
+    if '/lang/translate' in endpoint:
+        return "🌍 TŁUMACZENIE:\n\n"+str(data.get('translation', data.get('result', data.get('text','Brak tłumaczenia'))))
+    # MEMORY
+    if '/memory/add' in endpoint:
+        return "💾 ZAPISANO DO PAMIĘCI:\n\n"+str(data.get('message','Zapisano pomyślnie'))
+    if '/memory/search' in endpoint:
+        res = data.get('results',[])
+        if res:
+            return "🧠 ZNALEZIONE WSPOMNIENIA:\n\n" + "\n".join('• '+str(r.get('content',r))[:200] for r in res[:5])
+        return "Nie znaleziono pasujących wspomnień."
+    # MEDIA
+    if '/media/generate' in endpoint and data.get('success'):
+        return ("🎨 WYGENEROWANO OBRAZ:\n\n"
+                f"**URL:** {data.get('url', data.get('image_url','?'))}\n"
+                f"**Prompt:** {data.get('prompt', user_message)[:100]}")
+    # VISION
+    if '/vision/analyze' in endpoint:
+        return "👁️ ANALIZA OBRAZU:\n\n"+str(data.get('description', data.get('analysis', data.get('result','Brak opisu'))))
+    # RESEARCH
+    if '/research/search' in endpoint:
+        res = data.get('results',[])
+        if res:
+            return "🔍 WYNIKI WYSZUKIWANIA:\n\n" + "\n".join(f"• {r.get('title','?')}: { (r.get('snippet','') or '')[:150] }" for r in res[:5])
+        return "Brak wyników wyszukiwania."
+    # ML
+    if '/ml/predict' in endpoint:
+        return ("📈 PREDYKCJA:\n\n"
+                f"**Wynik:** {data.get('prediction', data.get('result','?'))}\n"
+                f"**Pewność:** {data.get('confidence','?')}%")
+    # PSYCHE
+    if '/psyche/analyze' in endpoint:
+        return "🧠 ANALIZA PSYCHOLOGICZNA:\n\n"+str(data.get('analysis', data.get('result','Brak analizy')))
+
+    # Fallback
+    for k in ('result','content','data','response','output','text'):
+        if data.get(k) is not None:
+            return "✅ **Wynik:**\n\n"+str(data[k])[:1500]
+    try:
+        return json.dumps(data, ensure_ascii=False)[:1000]
+    except Exception:
+        return str(data)[:1000]
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Pomocnicze
+
+def _last_user_text(msgs: List[Message]) -> str:
+    for m in reversed(msgs):
+        if (m.role or "").lower() == "user":
+            return m.content or ""
+    return ""
+
+def _attachments_context(attachments: List[Dict[str,Any]]) -> Tuple[str, Dict[str,int]]:
+    if not attachments:
+        return "", {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    stats = {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    ctx = ""
+    try:
+        from pathlib import Path
+        workspace = Path(os.getenv("WORKSPACE", "."))
+        uploads = workspace / "uploads"
+        for att in attachments:
+            stats["total"] += 1
+            name = att.get("name", att.get("filename", "plik"))
+            file_id = att.get("id","")
+            file_url = att.get("url","")
+            path = uploads / file_id if file_id else (uploads / file_url.replace("/api/files/","") if file_url and file_url.startswith("/api/files/") else None)
+
+            def _append(txt: str):
+                nonlocal ctx
+                ctx += txt
+
+            if path and path.exists():
+                ext = path.suffix.lower()
+                try:
+                    if ext in {'.txt','.md','.json','.csv','.xml','.html','.py','.js','.ts','.css','.log','.yaml','.yml','.ini','.cfg','.conf'}:
+                        content = path.read_text(encoding='utf-8', errors='ignore')[:ATTACH_TEXT_LIMIT_CHARS]
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]:\n```\n{content}\n```")
+                        stats["text"] += 1
+                    elif ext == '.pdf':
+                        try:
+                            import fitz  # PyMuPDF
+                            doc = fitz.open(str(path))
+                            t = ""
+                            for page in doc[:ATTACH_PDF_MAX_PAGES]:
+                                t += page.get_text()[:ATTACH_PDF_CHARS_PER_PAGE]
+                            doc.close()
+                            if t.strip():
+                                _append(f"\n\n📎 ZAŁĄCZNIK PDF [{name}]:\n```\n{t[:ATTACH_TEXT_LIMIT_CHARS]}\n```")
+                            else:
+                                _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF] bez tekstu")
+                            stats["pdf"] += 1
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]")
+                            stats["pdf"] += 1
+                    elif ext == '.docx':
+                        try:
+                            import docx  # python-docx
+                            d = docx.Document(str(path))
+                            t = "\n".join(p.text for p in d.paragraphs)[:ATTACH_DOCX_LIMIT_CHARS]
+                            _append(f"\n\n📎 ZAŁĄCZNIK DOCX [{name}]:\n```\n{t}\n```")
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]")
+                        stats["docx"] += 1
+                    elif ext in {'.png','.jpg','.jpeg','.gif','.webp','.bmp'}:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]")
+                        stats["image"] += 1
+                    else:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK {ext.upper()}]")
+                        stats["other"] += 1
+                except Exception:
+                    _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: (błąd odczytu)")
+                    stats["errors"] += 1
+            else:
+                mime = (att.get("mime") or "").lower()
+                if "image" in mime or att.get("kind") == "image":
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]"
+                    stats["image"] += 1
+                elif "pdf" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]"
+                    stats["pdf"] += 1
+                elif "docx" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]"
+                    stats["docx"] += 1
+                else:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK]"
+                    stats["other"] += 1
+    except Exception as e:
+        log_warning(f"[ATTACH] Error: {e}")
+        stats["errors"] += 1
+    return ctx, stats
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant — zwykły
+
+@router.post("/assistant", response_model=ChatResponse)
+async def chat_assistant(body: ChatRequest, req: Request):
+    log_info(f"[CHAT] POST /assistant {body}")
+    t0 = time.time()
+    try:
+        from .config import MEMORY_ENABLED
+    except Exception:
+        MEMORY_ENABLED = True
+    try:
+        from .memory import memory_add_conversation
+    except Exception as e:
+        log_warning(f"[MEMORY] memory_add_conversation not available: {e}")
+        def memory_add_conversation(*a, **k): log_warning("[MEMORY] fallback memory_add_conversation")
+    try:
+        from .sessions import add_conversation_pair
+    except Exception as e:
+        log_warning(f"[SESSIONS] add_conversation_pair not available: {e}")
+        def add_conversation_pair(*a, **k): log_warning("[SESSIONS] fallback add_conversation_pair")
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    last_user = _sanitize_text(_last_user_text(body.messages))
+    if last_user:
+        save_message(user_id, "user", last_user, tags=["chat"])
+
+    if cognitive_engine is None:
+        raise HTTPException(500, "Cognitive engine not available")
+
+    result = await cognitive_engine.process_message(user_id, [m.dict() for m in body.messages], req)
+
+    # Pamięć + sesja
+    if MEMORY_ENABLED and last_user and result.get("answer"):
+        try:
+            memory_add_conversation(
+                user_id=user_id,
+                user_msg=last_user,
+                assistant_msg=result["answer"],
+                intent=result.get("metadata", {}).get("intent","chat"),
+            )
+            log_info(f"[MEMORY] Conversation saved ({user_id})")
+        except Exception as e:
+            log_warning(f"[MEMORY] Save failed: {e}")
+
+    if session_id and last_user and result.get("answer"):
+        try:
+            add_conversation_pair(session_id, last_user, result["answer"], user_attachments=body.attachments or [], user_id=user_id)
+            log_info(f"[SESSION] Pair saved ({session_id})")
+        except Exception as e:
+            log_warning(f"[SESSION] Save failed: {e}")
+
+    meta = {**result.get("metadata", {}), "session_id": session_id,
+            "durations_ms": {"total": int(1000*(time.time()-t0))}}
+    return ChatResponse(
+        ok=True,
+        answer=result.get("answer","Error processing response."),
+        sources=result.get("sources",[]),
+        metadata=meta
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant/stream — SSE
+
+@router.post("/assistant/stream")
+async def chat_assistant_stream(body: ChatRequest, req: Request):
+    log_info(f"[CHAT] POST /assistant/stream {body}")
+    try:
+        from .config import MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT
+    except Exception:
+        MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT = True, ""
+    try:
+        from .memory import memory_add_conversation
+    except Exception as e:
+        log_warning(f"[MEMORY] memory_add_conversation not available: {e}")
+        def memory_add_conversation(*a, **k): log_warning("[MEMORY] fallback memory_add_conversation")
+    try:
+        from .sessions import add_conversation_pair
+    except Exception as e:
+        log_warning(f"[SESSIONS] add_conversation_pair not available: {e}")
+        def add_conversation_pair(*a, **k): log_warning("[SESSIONS] fallback add_conversation_pair")
+
+    if call_llm_stream_with_fallback is None:
+        raise HTTPException(500, "LLM streaming not available")
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT_STREAM)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    attachments = body.attachments or []
+    last_user = _sanitize_text(_last_user_text(body.messages))
+
+    attach_ctx, attach_stats = _attachments_context(attachments)
+
+    async def generate() -> AsyncIterator[str]:
+        full = ""
+        error = False
+        t0 = time.time()
+
+        # Intent + triggery web
+        intent = detect_intent(last_user)
+        mode_addon = get_mode_prompt_addon(getattr(intent, "mode", "casual"))
+        web_used, reason, matched = _should_use_web_from_text(
+            last_user, internet_allowed=body.internet_allowed, force_web=body.force_web
+        )
+        log_info(f"[STREAM] mode={getattr(intent,'mode','casual')} web(front)={body.web_search} -> use_web={web_used} reason={reason} match={matched}")
+
+        web_ctx = ""
+        tool_ctx = ""
+
+        # start
+        try:
+            yield "data: " + json.dumps({"type":"start"}) + "\n\n"
+        except Exception as e:
+            log_warning(f"[STREAM] start send failed: {e}")
+
+        # Auto tool
+        if getattr(intent, "tool_call", None):
+            try:
+                r = await _execute_auto_tool(intent.tool_call, intent.tool_params or {}, last_user)
+                if r:
+                    tool_ctx = f"\n\n🔧 WYNIK NARZĘDZIA ({intent.tool_description}):\n{r}\n"
+            except Exception as e:
+                log_warning(f"[STREAM] tool error: {e}")
+
+        # Web search
+        if web_used:
+            try:
+                from .research_policy import smart_web_search
+                q = f"{last_user} {datetime.now().strftime('%Y')}"
+                res = await smart_web_search(q, max_results=WEB_MAX_RESULTS)
+                if res:
+                    today = datetime.now().strftime("%d.%m.%Y")
+                    lines = []
+                    for r in res[:WEB_MAX_RESULTS]:
+                        title = r.get("title","")
+                        snip  = (r.get("snippet","") or "")[:400]
+                        url   = r.get("url","")
+                        lines.append(f"• {title}: {snip} (źródło: {url})")
+                    web_ctx = "\n\n🔍 AKTUALNE INFORMACJE Z INTERNETU (DZISIAJ: "+today+"):\n" + "\n".join(lines)
+                else:
+                    web_ctx = "\n\n⚠️ Brak wyników wyszukiwania."
+            except Exception as e:
+                web_ctx = "\n\n⚠️ Wyszukiwanie w internecie nie powiodło się."
+                log_warning(f"[STREAM] web error: {e}")
+
+        # System prompt
+        system_content = (MORDZIX_SYSTEM_PROMPT or "") + "\n" + mode_addon + tool_ctx + attach_ctx
+        if web_ctx and web_used:
+            guard = (
+                "Używaj WYŁĄCZNIE danych z sekcji „AKTUALNE DANE Z INTERNETU”. "
+                "Jeśli brakuje informacji — powiedz to wprost. Nie wymyślaj dat, wyników ani cen."
+            )
+            system_content += "\n\n" + guard + "\n\n=== AKTUALNE DANE Z INTERNETU ===\n" + web_ctx + "\n=== KONIEC DANYCH Z INTERNETU ==="
+
+        messages = [{"role":"system","content":system_content}]
+        messages.extend({"role":m.role, "content":m.content} for m in body.messages)
+        stream_model = body.model or None
+
+        # Stream
+        start = time.time()
+        try:
+            async for chunk in call_llm_stream_with_fallback(messages, temperature=0.7, model_override=stream_model):
+                if time.time() - start > STREAM_TIMEOUT_S:
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":f"Stream timeout after {STREAM_TIMEOUT_S}s"}) + "\n\n"
+                    log_warning(f"[STREAM] timeout user={user_id}")
+                    break
+                s = chunk if isinstance(chunk, str) else str(chunk)
+                if s.startswith("[ERROR]"):
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":s}) + "\n\n"
+                    break
+                full += s
+                yield "data: " + json.dumps({"type":"chunk","content":s}) + "\n\n"
+        except Exception as e:
+            error = True
+            log_warning(f"[STREAM] llm stream failed: {e}")
+            try:
+                yield "data: " + json.dumps({"type":"error","message":str(e)}) + "\n\n"
+            except Exception:
+                pass
+
+        # Complete
+        if not error:
+            meta = {
+                "streaming": True,
+                "user_id": user_id,
+                "session_id": session_id,
+                "web_used": web_used,
+                "web_reason": reason,
+                "web_matched_phrase": matched,
+                "attachments": attach_stats,
+                "durations_ms": {"total": int(1000*(time.time()-t0))}
+            }
+            try:
+                yield "data: " + json.dumps({"type":"complete","answer":full,"metadata":meta}) + "\n\n"
+            except Exception as e:
+                log_warning(f"[STREAM] complete send failed: {e}")
+
+        # Zapisy (po streamie)
+        try:
+            if MEMORY_ENABLED and last_user and full and not error:
+                memory_add_conversation(user_id=user_id, user_msg=last_user, assistant_msg=full, intent="chat")
+        except Exception as e:
+            log_warning(f"[MEMORY] save failed: {e}")
+        try:
+            if session_id and last_user and full and not error:
+                add_conversation_pair(session_id, last_user, full, user_attachments=attachments, user_id=user_id)
+        except Exception as e:
+            log_warning(f"[SESSION] save failed: {e}")
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control":"no-cache","Connection":"keep-alive","X-Accel-Buffering":"no"}
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /auto — autonauka
+
+class AutoLearnRequest(BaseModel):
+    query: str
+    user_id: Optional[str] = "default"
+    force_learn: bool = True
+
+@router.post("/auto", response_model=ChatResponse)
+async def force_auto_learn(body: AutoLearnRequest, req: Request):
+    try:
+        from core.research import autonauka
+    except Exception:
+        raise HTTPException(500, "Autonauka module not available")
+
+    user_id = _auth_with_rate_limit(req, limit=20)
+
+    try:
+        res = await autonauka(body.query, topk=8, deep_research=body.force_learn, user_id=user_id)
+        facts = res.get("facts",[]) or []
+        sources = res.get("sources",[]) or []
+        answer = f"Wykonałem autonaukę dla zapytania: '{body.query}'\n\n"
+        if facts:
+            answer += "📚 Najważniejsze fakty:\n\n" + "\n\n".join(f"{i+1}. {f}" for i,f in enumerate(facts[:5])) + "\n\n"
+        if sources:
+            answer += "📑 Źródła:\n\n" + "\n".join(f"{i+1}. {s.get('title','Źródło')} - {s.get('url','#')}" for i,s in enumerate(sources[:5])) + "\n"
+        answer += f"\nZnaleziono {res.get('source_count',0)} źródeł. Wiedza została zapisana."
+        return ChatResponse(ok=True, answer=answer, sources=sources[:5], metadata={
+            "auto_learned": True,
+            "source_count": res.get("source_count",0),
+            "facts_count": len(facts),
+            "query": body.query,
+            "deep_research": body.force_learn,
+            "powered_by": res.get("powered_by","unknown"),
+        })
+    except Exception as e:
+        log_warning(f"[AUTO] error: {e}")
+        return ChatResponse(ok=False, answer=f"Błąd podczas autonauki: {str(e)}", metadata={"error": str(e)})
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Proste testy jednostkowe (uruchamiane tylko jako skrypt)
+
+def _run_self_tests():
+    print("\n[TEST] assistant_endpoint.py — self-check")
+
+    # 1) _find_trigger_phrase
+    t1 = "sprawdź w internecie wynik meczu Juventusu"
+    m, r = _find_trigger_phrase(t1)
+    assert r == "explicit_trigger" and m, f"_find_trigger_phrase failed: {m}, {r}"
+    print(" - _find_trigger_phrase OK")
+
+    # 2) _should_use_web_from_text
+    ok, reason, match = _should_use_web_from_text(t1, True, None)
+    assert ok and reason in ("explicit_trigger","heuristics:year/timeword"), f"_should_use_web_from_text positive failed: {ok},{reason}"
+    ok2, reason2, _ = _should_use_web_from_text("bez internetu poproszę", True, None)
+    assert not ok2 and reason2 == "negative_trigger", f"_should_use_web_from_text negative failed: {ok2},{reason2}"
+    print(" - _should_use_web_from_text OK")
+
+    # 3) _derive_anon_user_id
+    class _Cli: 
+        host = "1.2.3.4"
+    class _Req:
+        client = _Cli()
+        headers = {"User-Agent": "TestAgent/1.0"}
+    uid = _derive_anon_user_id(_Req())
+    assert uid.startswith("anon-") and len(uid) > 6, f"_derive_anon_user_id failed: {uid}"
+    print(" - _derive_anon_user_id OK")
+
+    # 4) _fallback_save_message_jsonl
+    old_ws = os.getenv("WORKSPACE")
+    try:
+        os.environ["WORKSPACE"] = "/tmp/ae_test_ws"
+        _fallback_save_message_jsonl("u1","user","hello",["chat"])
+        from pathlib import Path
+        f = Path("/tmp/ae_test_ws/fallback_messages.jsonl")
+        assert f.exists() and f.stat().st_size > 0, "fallback_messages.jsonl not written"
+    finally:
+        if old_ws is not None: os.environ["WORKSPACE"] = old_ws
+        else: del os.environ["WORKSPACE"]
+    print(" - _fallback_save_message_jsonl OK")
+
+    print("[TEST] All checks passed.\n")
+
+if __name__ == "__main__":
+    _run_self_tests()

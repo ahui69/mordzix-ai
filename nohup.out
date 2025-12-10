@@ -1,0 +1,1523 @@
+nohup: ignoring input
+[CONFIG] Loaded .env from /root/mordzix-ai/.env
+[OK] Mordzix persona loaded from core/prompt.py
+[WARN] Advanced LLM not available: cannot import name 'batch_multiple_prompts' from 'core.advanced_llm' (/root/mordzix-ai/core/advanced_llm.py)
+[INFO][MEMORY] Unified Memory System module loaded
+[INFO][MEMORY_DB] FTS5 full-text search enabled
+[INFO][MEMORY_DB] Memory database initialized successfully
+[INFO][MEMORY_CACHE] Redis cache layer enabled
+[INFO][MEMORY] Unified Memory System initialized
+[INFO][MEMORY] Cleaned up 0 old memories
+[INFO][MEMORY] Background tasks started
+Analiza semantyczna - inicjalizacja powiodła się
+Analiza semantyczna - inicjalizacja powiodła się
+Analiza semantyczna - inicjalizacja powiodła się
+[INFO][SEMANTIC] Semantic module initialized
+[DEBUG] Saving node 8998a8d3ac0a1061f6774eeec839908a2ace2dea to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 50, 'facts_created': 1, 'models_updated': 1}
+
+======================================================================
+MORDZIX AI - INICJALIZACJA ENDPOINTÓW
+======================================================================
+
+[INFO][HIER_MEM] HierarchicalMemorySystem init OK
+[INFO] [COGNITIVE_ENGINE] [OK] Hierarchical Memory System loaded
+[INFO] [COGNITIVE_ENGINE] [OK] Fast Path Handlers loaded
+[INFO] [COGNITIVE_ENGINE] [OK] Web Research System loaded
+[INFO] [COGNITIVE_ENGINE] [OK] Legacy Systems loaded for fallback
+[INFO] [COGNITIVE_ENGINE] [OK] Context Awareness System loaded
+[INFO] [COGNITIVE_ENGINE] [OK] Intent Detector loaded
+[INFO] [COGNITIVE_ENGINE] [OK] Self-Reflection Engine loaded
+[INFO][HIER_MEM] HierarchicalMemorySystem init OK
+[INFO] [KNOWLEDGE_COMPRESSOR] Init OK
+[INFO] [MULTI_AGENT] Orkiestra Wieloagentowa zainicjalizowana
+[INFO] [FUTURE_PREDICTOR] Init OK
+[INFO] [INNER_LANGUAGE] Procesor Własnego Języka Wewnętrznego zainicjalizowany
+[INFO] [COGNITIVE_ENGINE] Zaawansowany silnik kognitywny zainicjalizowany
+[INFO] [COGNITIVE_ENGINE] Zaawansowany silnik kognitywny zainicjalizowany
+[OK] Assistant endpoint      /api/chat/assistant
+[INFO] [SESSIONS] Connection pool initialized with 5 connections
+[INFO] [SESSIONS] Database initialized
+[OK] Sessions endpoint       /api/sessions/*
+[OK] Psyche endpoint         /api/psyche/*
+[OK] Programista endpoint    /api/code/*
+[OK] Files endpoint          /api/files/*
+[OK] Travel endpoint         /api/travel/*
+[OK] Admin endpoint          /api/admin/*
+[OK] Captcha endpoint        /api/captcha/*
+[OK] Prometheus endpoint     /api/prometheus/*
+[OK] TTS endpoint            /api/tts/*
+[OK] STT endpoint            /api/stt/*
+[OK] Writing endpoint        /api/writing/*
+[OK] Suggestions endpoint    /api/suggestions/*
+[OK] Batch endpoint          /api/batch/*
+[OK] Research endpoint       /api/research/*
+[OK] Cognitive endpoint      /api/cognitive/*
+[OK] Memory endpoint         /api/memory/*
+[OK] AI Fashion endpoint     /api/fashion/*
+[OK] AI Auction endpoint     /api/auction/*
+[OK] ML Predictions endpoint /api/ml/*
+[OK] Fact Validation endpoint /api/facts/*
+[OK] Vision endpoint         /api/vision/*
+[OK] Voice endpoint          /api/voice/*
+[OK] Self-Reflection endpoint /api/reflection/*
+[OK] AI Hacker endpoint      /api/hacker/*
+[OK] Image endpoint          /api/image/*
+[INFO] [NLP_ENDPOINT] Zarejestrowano endpointy NLP: /api/nlp/*
+[OK] NLP endpoint            /api/nlp/*
+[OK] AutoRouter endpoint     /api/autoroute/*
+[OK] Lang endpoint           /api/lang/*
+[OK] Internal endpoint       /api/internal/*
+[OK] Media endpoint          /api/tts/*, /api/images/*
+[OK] Internal UI endpoint    /api/internal/ui
+[OK] Hybrid Search endpoint  /api/search/*
+[OK] Legal Office endpoint   /api/legal/*
+[OK] AI Negocjator endpoint  /api/negocjator/*
+
+======================================================================
+WSZYSTKIE ENDPOINTY ZALADOWANE (32 TOTAL)
+======================================================================
+
+[OK] AI Fashion Manager
+[OK] Advanced LLM Integration
+[OK] ML Proactive Suggestions (95% accuracy)
+[OK] Multi-Source Fact Validation
+[OK] Context Awareness Engine
+[OK] Vision Processing (OCR + Image Analysis)
+[OK] Voice Processing (TTS Multi-Provider)
+[OK] Self-Reflection Engine (5 poziomow glebokosci)
+[OK] AI Hacker Toolkit (Port Scan, SQLi, Recon)
+[OK] Legal Office (pisma urzedowe)
+[OK] AI Negocjator Dlugow (UNIQUE!)
+
+======================================================================
+
+[OK] Frontend CSS mounted at /css/
+[OK] Frontend JS mounted at /js/
+[INIT] Registering serve_frontend for routes: /, /app, /chat
+[OK] WebUI Frontend mounted at /webui/
+======================================================================
+[AUTO_ROUTERS] Start automatycznego podpinania wszystkich routerów
+======================================================================
+[AUTO_ROUTERS] [SKIP] Pomijam router admin_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router batch_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router captcha_endpoint.router
+[AUTO_ROUTERS] [SKIP] Pomijam router core.admin_endpoint.router - wszystkie jego trasy sa juz w app
+[INFO] [MEMORY] Unified Memory System module loaded
+[INFO] [MEMORY] Unified Memory System initialized
+[AUTO_ROUTERS] [SKIP] Pomijam router core.assistant_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.auction_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.batch_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.cognitive_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.fact_validation_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.fashion_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.files_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.frontend_autorouter.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.hacker_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.hybrid_search_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.image_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.internal_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.lang_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.legal_office_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router core.media_endpoint.router
+[AUTO_ROUTERS] [SKIP] Pomijam router core.memory_endpoint.router - wszystkie jego trasy sa juz w app
+[INFO][PERSISTENCE] Persistence background tasks started
+[INFO][PERSISTENCE] Memory persistence layer initialized
+[INFO][MIDDLEWARE] Middleware initialized
+[AUTO_ROUTERS] [SKIP] Pomijam router core.ml_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.negocjator_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.nlp_endpoint.router - wszystkie jego trasy sa juz w app
+[INFO] [PERSONALITY] Initialized with 'default'
+[AUTO_ROUTERS] [SKIP] Pomijam router core.programista_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router core.prometheus_endpoint.router
+[AUTO_ROUTERS] [SKIP] Pomijam router core.psyche_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.reflection_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.research_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.sessions_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.stt_endpoint.router - wszystkie jego trasy sa juz w app
+INFO:     Started server process [203391]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)
+[AUTO_ROUTERS] [SKIP] Pomijam router core.suggestions_endpoint.router - wszystkie jego trasy sa juz w app
+Import successful
+[AUTO_ROUTERS] [SKIP] Pomijam router core.travel_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.vision_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.voice_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router core.writing_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router files_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router internal_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.admin_endpoint.router - wszystkie jego trasy sa juz w app
+[INFO][HIER_MEM] HierarchicalMemorySystem init OK
+[WARN] [COGNITIVE_ENGINE] Research module not available
+[WARN] [COGNITIVE_ENGINE] Research module not available
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.batch_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.captcha_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.cognitive_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.fact_validation_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.fashion_endpoint.router
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.ff_sidecar.router
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.files_endpoint.router
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.hacker_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.internal_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.internal_ui.router
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.ml_endpoint.router - wszystkie jego trasy sa juz w app
+[INFO] [NLP_ENDPOINT] Zarejestrowano endpointy NLP: /api/nlp/*
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.nlp_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.programista_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.prometheus_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.psyche_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.psyche_endpoint_server_backup.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.reflection_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.research_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.stt_endpoint.router
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.suggestions_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.tts_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [OK] Podpieto router legacy_root_py.writer_pro.writer_router
+[AUTO_ROUTERS] [SKIP] Pomijam router legacy_root_py.writing_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router nlp_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router programista_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router prometheus_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router research_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router routers.ff_proxy.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router stt_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router tts_endpoint.router - wszystkie jego trasy sa juz w app
+[AUTO_ROUTERS] [SKIP] Pomijam router writing_endpoint.router - wszystkie jego trasy sa juz w app
+======================================================================
+[AUTO_ROUTERS] Skan zakończony – znaleziono 69 routerów, nowo podpiętych: 9
+======================================================================
+
+╔══════════════════════════════════════════════════════════════╗
+║                    MORDZIX AI PRO 6.0                        ║
+║══════════════════════════════════════════════════════════════║
+║  Tryby:  Tech | Sport | Moda | HVAC | Legal                  ║
+║  Features: Memory | WebSearch | Images | Files               ║
+╚══════════════════════════════════════════════════════════════╝
+
+[START] Host: 0.0.0.0:8080
+[START] Workers: 1, Reload: False
+[START] Docs: http://localhost:8080/docs
+[START] Frontend: http://localhost:8080/
+[START] Admin: http://localhost:8080/admin
+
+
+======================================================================
+MORDZIX AI - STARTED
+======================================================================
+
+[INFO] Funkcje:
+  [OK] Auto STM->LTM transfer
+  [OK] Auto-learning (Google + scraping)
+  [OK] Context injection (LTM w prompt)
+  [OK] Psyche system (nastrój AI)
+  [OK] Travel (hotele/restauracje/atrakcje)
+  [OK] Code executor (shell/git/docker)
+  [OK] TTS/STT (ElevenLabs + Whisper)
+
+[INFO] Endpoints:
+  [API] Chat:      POST /api/chat/assistant
+  [API] Stream:    POST /api/chat/assistant/stream
+  [API] Psyche:    GET  /api/psyche/status
+  [API] Travel:    GET  /api/travel/search
+  [API] Code:      POST /api/code/exec
+  [API] Files:     POST /api/files/upload
+  [API] TTS:       POST /api/tts/speak
+  [API] STT:       POST /api/stt/transcribe
+
+[INFO] Interfejs:
+  [WEB] Frontend:  http://localhost:8080/
+  [WEB] Docs:      http://localhost:8080/docs
+
+======================================================================
+
+[INFO] Automatyzacja:
+  [OK] Fast path handlers : 0
+  [OK] Router tools       : 79
+  [OK] Manual approvals   : 6
+  [OK] Auto executables   : 73
+[ERROR] [MEMORY] _init_db failed: 'MemoryDatabase' object has no attribute '_init_schema'
+[ERROR] [MEMORY] load_ltm_to_memory failed: no such table: semantic_memory
+[OK] Pamięć LTM załadowana
+[INFO] AI Fashion Manager initialized successfully
+[INFO] AI Fashion Manager initialized successfully
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     172.236.228.197:60252 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Saving node 8998a8d3ac0a1061f6774eeec839908a2ace2dea to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 50, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     193.42.99.195:11324 - "GET / HTTP/1.1" 200 OK
+INFO:     193.42.99.195:11334 - "GET /js/api.js HTTP/1.1" 304 Not Modified
+INFO:     193.42.99.195:11338 - "GET /js/chat.js HTTP/1.1" 304 Not Modified
+INFO:     193.42.99.195:11324 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:11334 - "GET /api/sessions/91b9b793-1494-47dd-8be7-392547acb712 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     193.42.99.195:58426 - "GET / HTTP/1.1" 200 OK
+INFO:     193.42.99.195:58426 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:58426 - "GET /api/sessions/91b9b793-1494-47dd-8be7-392547acb712 HTTP/1.1" 200 OK
+[INFO] [SESSIONS] Created session 5066d0e3-ba76-49a9-9610-260c39cc4831 for user 2460bc02c0cf9c78
+INFO:     193.42.99.195:58436 - "POST /api/sessions HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     193.42.99.195:28696 - "GET / HTTP/1.1" 200 OK
+INFO:     193.42.99.195:28696 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:28696 - "GET /api/sessions/5066d0e3-ba76-49a9-9610-260c39cc4831 HTTP/1.1" 200 OK
+INFO:     193.42.99.195:63306 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:9388 - "GET /api/sessions HTTP/1.1" 401 Unauthorized
+INFO:     193.42.99.195:34754 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:34764 - "GET /api/sessions HTTP/1.1" 200 OK
+[DEBUG] Saving node 8998a8d3ac0a1061f6774eeec839908a2ace2dea to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 50, 'facts_created': 1, 'models_updated': 1}
+[INFO] [STREAM] Mode: sport, Web search: frontend=True, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Jaki był ostatni mecz Juventusu w meczu ligowy....
+INFO:     193.42.99.195:62724 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Jaki był ostatni mecz Juventusu w meczu ligowy. 20...
+[INFO] [TAVILY] Found 8 results for: Jaki był ostatni mecz Juventusu w meczu ligowy. 20...
+[INFO] [RESEARCH] Brave: 8, Tavily: 8, Total: 15
+[INFO] [STREAM] Web search returned 15 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 104 chunks
+[DEBUG] Saving node 495b49f1-e717-4a9b-b5b8-811055104866 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 5066d0e3-ba76-49a9-9610-260c39cc4831
+INFO:     193.42.99.195:62724 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] [STREAM] Mode: casual, Web search: frontend=True, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Sprawdź Ty...
+INFO:     193.42.99.195:41644 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Sprawdź Ty 2025...
+[INFO] [TAVILY] Found 8 results for: Sprawdź Ty 2025...
+[INFO] [RESEARCH] Brave: 8, Tavily: 8, Total: 16
+[INFO] [STREAM] Web search returned 14 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 177 chunks
+[DEBUG] Saving node fa36e930-3fb2-438e-acbc-a754f81357e2 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 5066d0e3-ba76-49a9-9610-260c39cc4831
+INFO:     193.42.99.195:41644 - "GET /api/sessions HTTP/1.1" 200 OK
+[DEBUG] Saving node dd9f72c637f146a41f3a4a98604a12c7f1198daf to /root/mordzix-ai/mem.db
+[INFO][SEMANTIC] [L2] Added fact: User shows consistent interest in 'user' based on ...
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 52, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:54585 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:54585 - "GET /css/styles.css HTTP/1.1" 304 Not Modified
+INFO:     78.10.35.145:55704 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:54585 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:62740 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /css/styles.css HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56974 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56974 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:57314 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:53577 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:55704 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /css/styles.css HTTP/1.1" 200 OK
+INFO:     78.10.35.145:62802 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:65172 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /css/styles.css HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:65172 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:62802 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55704 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /css/styles.css HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:57908 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65465 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:60119 - "GET /js/chat.js HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:65172 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /css/styles.css HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:57908 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:65172 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /css/styles.css HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56662 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:64249 - "GET /js/chat.js HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:56662 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:64249 - "GET /css/styles.css HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56662 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /api/sessions/6402198b-9632-4dc7-be4f-b95c89b069e6 HTTP/1.1" 200 OK
+[INFO] [SESSIONS] Created session 6bc0d740-e570-483d-aa74-07eb017e03ac for user 2460bc02c0cf9c78
+INFO:     78.10.35.145:58605 - "POST /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] [STREAM] Mode: sport, Web search: frontend=False, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Wynik meczu ostatniego ligowego Juventusu...
+INFO:     78.10.35.145:58605 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Wynik meczu ostatniego ligowego Juventusu 2025...
+[INFO] [TAVILY] Found 8 results for: Wynik meczu ostatniego ligowego Juventusu 2025...
+[INFO] [RESEARCH] Brave: 8, Tavily: 8, Total: 15
+[INFO] [STREAM] Web search returned 14 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 195 chunks
+[DEBUG] Saving node 57affb80-5940-4fa6-b779-cc3f3bc22864 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 6bc0d740-e570-483d-aa74-07eb017e03ac
+INFO:     78.10.35.145:58605 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /admin HTTP/1.1" 200 OK
+INFO:     78.10.35.145:58605 - "GET /api/memory/status?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:59041 - "GET /api/endpoints/list?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:55037 - "GET /health?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+[DEBUG] Saving node 89b4d0c0a2945d4d2909380a72c122b39f66ec7a to /root/mordzix-ai/mem.db
+[INFO][SEMANTIC] [L2] Added fact: User shows consistent interest in 'user' based on ...
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 53, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     78.10.35.145:56557 - "GET / HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56557 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:56557 - "GET /api/sessions/6bc0d740-e570-483d-aa74-07eb017e03ac HTTP/1.1" 200 OK
+INFO:     78.10.35.145:61062 - "POST /api/files/upload HTTP/1.1" 415 Unsupported Media Type
+[INFO] [STREAM] Mode: casual, Web search: frontend=False, intent=False, final=False
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+INFO:     78.10.35.145:61062 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 70 chunks
+INFO:     78.10.35.145:61062 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:49824 - "POST /api/files/upload HTTP/1.1" 415 Unsupported Media Type
+[INFO] [STREAM] Mode: casual, Web search: frontend=False, intent=False, final=False
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+INFO:     78.10.35.145:49824 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 61 chunks
+INFO:     78.10.35.145:49824 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:60088 - "POST /api/files/upload HTTP/1.1" 415 Unsupported Media Type
+[INFO] [STREAM] Mode: casual, Web search: frontend=False, intent=False, final=False
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+INFO:     78.10.35.145:60088 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 87 chunks
+[DEBUG] Saving node f273d02d-5e5a-4d6a-b07b-882fd5d8c273 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 6bc0d740-e570-483d-aa74-07eb017e03ac
+INFO:     78.10.35.145:60088 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:49888 - "POST /api/files/upload HTTP/1.1" 415 Unsupported Media Type
+[INFO] [STREAM] Mode: sport, Web search: frontend=True, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Wynik meczu ostatniego ligowego Juventusu...
+[INFO] [RESEARCH] Cache HIT: 14 results
+[INFO] [STREAM] Web search returned 14 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+INFO:     78.10.35.145:49888 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 203 chunks
+[DEBUG] Saving node c307a7cd-f3aa-4ce4-94e3-12b87b6909aa to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 6bc0d740-e570-483d-aa74-07eb017e03ac
+INFO:     78.10.35.145:49888 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:49888 - "POST /api/files/upload HTTP/1.1" 415 Unsupported Media Type
+[INFO] [STREAM] Mode: sport, Web search: frontend=False, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Wynik meczu ostatniego ligowego Juventusu...
+[INFO] [RESEARCH] Cache HIT: 14 results
+[INFO] [STREAM] Web search returned 14 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+INFO:     78.10.35.145:49888 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 182 chunks
+[DEBUG] Saving node ca302115-038f-40e8-a11a-9563ce389cd6 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session 6bc0d740-e570-483d-aa74-07eb017e03ac
+INFO:     78.10.35.145:49888 - "GET /api/sessions HTTP/1.1" 200 OK
+[DEBUG] Saving node e1f28385b6558cb1dcdac5def0464596a87976f8 to /root/mordzix-ai/mem.db
+[INFO][SEMANTIC] [L2] Added fact: User shows consistent interest in 'user' based on ...
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 56, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     193.42.99.195:16270 - "GET / HTTP/1.1" 200 OK
+INFO:     193.42.99.195:16274 - "GET /js/api.js HTTP/1.1" 200 OK
+INFO:     193.42.99.195:16276 - "GET /css/styles.css HTTP/1.1" 200 OK
+INFO:     193.42.99.195:16290 - "GET /js/chat.js HTTP/1.1" 200 OK
+INFO:     193.42.99.195:18540 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     193.42.99.195:18570 - "GET /legal HTTP/1.1" 200 OK
+[DEBUG] Saving node e1f28385b6558cb1dcdac5def0464596a87976f8 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 56, 'facts_created': 1, 'models_updated': 1}
+[INFO] [SESSIONS] Created session b97f13f4-4512-424c-a3bd-2eae4e87dff9 for user 2460bc02c0cf9c78
+INFO:     193.42.99.195:5398 - "POST /api/sessions HTTP/1.1" 200 OK
+[INFO] [STREAM] Mode: sport, Web search: frontend=True, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Wynik Juventusu ostatni mecz kuhowyv...
+INFO:     193.42.99.195:5398 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Wynik Juventusu ostatni mecz kuhowyv 2025...
+[INFO] [TAVILY] Found 3 results for: Wynik Juventusu ostatni mecz kuhowyv 2025...
+[INFO] [RESEARCH] Brave: 8, Tavily: 3, Total: 10
+[INFO] [STREAM] Web search returned 10 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 234 chunks
+[DEBUG] Saving node 4aa47b2f-4688-4c6a-ab5e-eb3410276c33 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session b97f13f4-4512-424c-a3bd-2eae4e87dff9
+INFO:     193.42.99.195:5398 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] [STREAM] Mode: sport, Web search: frontend=True, intent=True, final=True
+[INFO] [STREAM] Executing web search for: Ostatni  męcz ligowy Juventusu jakim się skończył wynikiem...
+INFO:     193.42.99.195:39342 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Ostatni  męcz ligowy Juventusu jakim się skończył ...
+[INFO] [TAVILY] Found 8 results for: Ostatni  męcz ligowy Juventusu jakim się skończył ...
+[INFO] [RESEARCH] Brave: 8, Tavily: 8, Total: 16
+[INFO] [STREAM] Web search returned 15 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 228 chunks
+[DEBUG] Saving node 6f5b3ba4-df01-447c-beb2-b40215ac96d9 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session b97f13f4-4512-424c-a3bd-2eae4e87dff9
+INFO:     193.42.99.195:39342 - "GET /api/sessions HTTP/1.1" 200 OK
+[INFO] [STREAM] Mode: casual, Web search: frontend=True, intent=False, final=True
+[INFO] [STREAM] Executing web search for: Masz kurwa dostęp do neta DEBIKU...
+INFO:     193.42.99.195:9816 - "POST /api/chat/assistant/stream HTTP/1.1" 200 OK
+[INFO] [BRAVE] Found 8 results, 0 news for: Masz kurwa dostęp do neta DEBIKU 2025...
+[INFO] [TAVILY] Found 6 results for: Masz kurwa dostęp do neta DEBIKU 2025...
+[INFO] [RESEARCH] Brave: 8, Tavily: 6, Total: 14
+[INFO] [STREAM] Web search returned 14 results
+[INFO] [LLM_STREAM] Using model: cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[INFO] [LLM_STREAM] Starting stream request to cognitivecomputations/dolphin-2.9.2-mixtral-8x22b
+[ERROR][LLM_STREAM] LLM API error 404: {"error":{"message":"The model `cognitivecomputations/dolphin-2.9.2-mixtral-8x22b` does not exist","type":"invalid_request_error","param":null,"code":"model_not_found"}}
+[WARN] [LLM_STREAM] Main model failed, trying fallback: meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Starting stream request to meta-llama/Llama-3.3-70B-Instruct
+[INFO] [LLM_STREAM] Stream complete, 228 chunks
+[DEBUG] Saving node 3c907d12-b6ff-4b99-9654-9a78527f5683 to /root/mordzix-ai/mem.db
+[INFO][EPISODIC] [L1] Recorded episode: chat
+[INFO] [MEMORY] Stream conversation saved for user 2460bc02c0cf9c78
+[INFO] [SESSION] Conversation pair saved to session b97f13f4-4512-424c-a3bd-2eae4e87dff9
+INFO:     193.42.99.195:9816 - "GET /api/sessions HTTP/1.1" 200 OK
+INFO:     78.10.35.145:63659 - "GET /health?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:63659 - "GET /api/tts/voices?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:63659 - "GET /api/media/status?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:63659 - "GET /api/memory/status?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+[ERROR] [NLP_PROCESSOR] Błąd ładowania modeli spaCy: [E050] Can't find model 'pl_core_news_sm'. It doesn't seem to be a Python package or a valid path to a data directory.
+[WARN] [NLP_PROCESSOR] Używam podstawowych modeli językowych
+[INFO] [NLP_PROCESSOR] Procesor NLP zainicjalizowany
+INFO:     78.10.35.145:63659 - "GET /api/nlp/stats?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+INFO:     78.10.35.145:63659 - "GET /api/research/sources?token=ssjjMijaja6969 HTTP/1.1" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][SEMANTIC] [L2] Added fact: User shows consistent interest in 'user' based on ...
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     3.134.148.59:57088 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     3.134.148.59:59660 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     124.198.131.172:48690 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     101.87.197.130:42370 - "GET /boaform/admin/formLogin?username=admin&psd=admin HTTP/1.0" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     45.134.38.50:45238 - "GET / HTTP/1.1" 200 OK
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     45.134.38.50:45246 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     176.65.148.251:7422 - "POST /goform/set_LimitClient_cfg HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     121.91.235.186:58188 - "GET /ip HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     74.235.122.210:42750 - "GET /manager/html HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     20.64.105.237:60114 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     45.135.193.9:46780 - "GET /json/ HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     216.180.246.185:21054 - "GET / HTTP/1.0" 200 OK
+WARNING:  Invalid HTTP request received.
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     216.180.246.185:30368 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     216.180.246.185:9424 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     121.91.235.186:48322 - "GET /ip HTTP/1.1" 404 Not Found
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     20.65.193.205:33330 - "GET /actuator/health HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     185.180.140.112:44107 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     195.184.76.101:60453 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     195.184.76.102:56143 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     18.222.100.12:40064 - "GET /cgi-bin/authLogin.cgi HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     20.169.49.23:35754 - "GET /hudson HTTP/1.1" 404 Not Found
+WARNING:  Invalid HTTP request received.
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     91.196.152.191:49989 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     91.196.152.187:35859 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     176.65.148.99:48376 - "POST /login HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     87.182.199.154:42447 - "GET / HTTP/1.0" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     45.59.124.117:7990 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     91.239.216.99:47858 - "GET /cgi-bin/webproc HTTP/1.0" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     20.54.76.163:39614 - "GET / HTTP/1.1" 200 OK
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     45.38.44.221:51386 - "GET /login HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     45.135.193.9:34400 - "GET /json/ HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     167.94.146.55:64402 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     167.94.146.55:64414 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     167.94.146.55:64432 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     167.94.146.55:54584 - "GET / HTTP/1.1" 200 OK
+WARNING:  Invalid HTTP request received.
+INFO:     167.94.146.55:54616 - "GET /.well-known/security.txt HTTP/1.1" 404 Not Found
+WARNING:  Invalid HTTP request received.
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+INFO:     176.65.148.251:52632 - "POST /goform/set_LimitClient_cfg HTTP/1.1" 404 Not Found
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO][MEMORY] Cleaned up 0 old memories
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[DEBUG] Saving node 283c28bfda491710821f30488d03b5ebcf462064 to /root/mordzix-ai/mem.db
+[INFO][MENTAL_MODELS] [L4] Built user profile for 2460bc02c0cf9c78
+[INFO][MEMORY] Consolidation complete: {'episodes_processed': 59, 'facts_created': 1, 'models_updated': 1}
+[INFO] Serving Grok-style frontend from /root/mordzix-ai/frontend/index.html
+INFO:     44.223.21.182:38834 - "GET / HTTP/1.1" 200 OK

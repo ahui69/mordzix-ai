@@ -1,0 +1,11 @@
+{
+  "anon-demo": {
+    "user_id": "anon-demo",
+    "style": "neutral",
+    "llm_persona": null,
+    "domains": [],
+    "prefer_web": false,
+    "recommendations": [],
+    "updated_at": 1765293013
+  }
+}

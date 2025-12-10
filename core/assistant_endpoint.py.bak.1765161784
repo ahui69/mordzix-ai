@@ -1,0 +1,1172 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""
+assistant_endpoint.py — stabilny endpoint czatu + stream + autonauka
+Ulepszenia:
+- Web wyłącznie na jawny trigger w TEKŚCIE (PL/EN) lub (opcjonalnie) force_web gdy ENV CHAT_ALLOW_FORCE_WEB=1
+- Rozszerzone triggery (dużo wariantów), zwracany trigger/fraszka i powód
+- ENV: CHAT_STREAM_TIMEOUT_S, CHAT_WEB_MAX_RESULTS, CHAT_ALLOW_FORCE_WEB
+- Diagnostyka w metadata (durations, web_used, web_reason, matched_phrase, attach_stats)
+- Załączniki: .txt/.pdf/.docx (jeśli moduł dostępny), obrazy, binaria – wszystko bezpiecznie
+- Brak „nano”, brak placeholderów, odporność na brak niektórych modułów
+"""
+
+from typing import List, Dict, Any, Optional, Tuple, AsyncIterator
+from fastapi import APIRouter, Request, HTTPException
+from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
+from datetime import datetime
+import os, json, hashlib, re, time
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Logi + bezpieczeństwo (fallbacki gdy brak modułów)
+
+def _noop(*a, **k): ...
+
+try:
+    from core.helpers import log_warning, log_info
+except Exception:
+    def log_info(msg: str): print(msg)
+    def log_warning(msg: str): print(msg)
+
+try:
+    from core.security import security_manager, get_client_ip
+except Exception:
+    class _SecFB:
+        def check_rate_limit(self, *a, **k): return True
+        def record_failed_attempt(self, *a, **k): ...
+    security_manager = _SecFB()
+    def get_client_ip(req: Request): 
+        return (req.client.host if getattr(req, "client", None) else "0.0.0.0")
+
+try:
+    from core.cognitive_engine import cognitive_engine
+except Exception:
+    cognitive_engine = None
+
+try:
+    from .llm import call_llm_stream_with_fallback
+except Exception:
+    call_llm_stream_with_fallback = None
+
+try:
+    from .memory_store import save_message as _save_message_low
+    def save_message(uid, role, content, tags=None):
+        try: _save_message_low(uid, role, content, tags=tags or [])
+        except Exception: ...
+except Exception:
+    def save_message(uid, role, content, tags=None): ...
+
+# ────────────────────────────────────────────────────────────────────────────────
+# ENV helpers
+
+def _env_int(name: str, default: int) -> int:
+    try:
+        v = int(os.getenv(name, "").strip())
+        return v if v > 0 else default
+    except Exception:
+        return default
+
+STREAM_TIMEOUT_S = _env_int("CHAT_STREAM_TIMEOUT_S", 120)
+WEB_MAX_RESULTS = _env_int("CHAT_WEB_MAX_RESULTS", 8)
+ALLOW_FORCE_WEB = os.getenv("CHAT_ALLOW_FORCE_WEB", "0").strip() == "1"
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Modele
+
+class Message(BaseModel):
+    role: str
+    content: str
+    attachments: Optional[List[Dict[str, Any]]] = []
+
+class ChatRequest(BaseModel):
+    messages: List[Message]
+    user_id: Optional[str] = "default"
+    session_id: Optional[str] = None
+    model: Optional[str] = None
+    use_memory: bool = True
+    use_research: bool = True
+    internet_allowed: Optional[bool] = True
+    web_search: Optional[bool] = None   # log-only, nie decyduje
+    auto_learn: Optional[bool] = True
+    use_batch_processing: Optional[bool] = True
+    attachments: Optional[List[Dict[str, Any]]] = []
+    # rozszerzenia (nie wymagane)
+    force_web: Optional[bool] = None     # używane tylko jeśli CHAT_ALLOW_FORCE_WEB=1
+    debug: Optional[bool] = False
+
+class ChatResponse(BaseModel):
+    ok: bool
+    answer: str
+    sources: Optional[List[Dict[str, Any]]] = []
+    metadata: Dict[str, Any] = {}
+
+# ────────────────────────────────────────────────────────────────────────────────
+router = APIRouter(prefix="/api/chat")
+
+AUTH_TOKEN = os.getenv("AUTH_TOKEN", "__CHANGE_ME_AUTH_TOKEN__")
+RATE_LIMIT_CHAT = 60
+RATE_LIMIT_CHAT_STREAM = 60
+MAX_MESSAGE_LENGTH = 50000
+MAX_MESSAGES_COUNT = 100
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auth + rate limit
+
+def _hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()[:16]
+
+def _get_user_id(req: Request) -> str:
+    token = ""
+    auth = req.headers.get("Authorization", "")
+    if auth.startswith("Bearer "):
+        token = auth.replace("Bearer ", "").strip()
+    return _hash_token(token) if token else "default"
+
+def _auth_with_rate_limit(req: Request, limit: int) -> str:
+    client_ip = get_client_ip(req)
+    path = req.url.path
+    if not security_manager.check_rate_limit(client_ip, path, limit):
+        log_warning(f"[CHAT] Rate limit exceeded for {client_ip} on {path}")
+        raise HTTPException(429, "Rate limit exceeded. Try later.")
+    auth = req.headers.get("Authorization", "")
+    token = auth.replace("Bearer ", "").strip() if auth.startswith("Bearer ") else ""
+    if token != AUTH_TOKEN:
+        security_manager.record_failed_attempt(client_ip)
+        raise HTTPException(401, "Unauthorized")
+    return _get_user_id(req)
+
+def _validate_session_ownership(session_id: Optional[str], user_id: str):
+    if not session_id:
+        return
+    try:
+        from .sessions import verify_session_ownership
+        if not verify_session_ownership(session_id, user_id):
+            raise HTTPException(403, "Access denied: you don't own this session")
+    except ImportError:
+        ...
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Web triggers — TYLKO jawne słowa/zwroty (PL/EN, bogata lista)
+
+_POS = [
+    # PL — polecenia
+    r"\bsprawd[źz]\b", r"\bsprawdzisz\b", r"\bwyszukaj\b", r"\bszukaj\b", r"\bprzeszukaj\b",
+    r"\bodszukaj\b", r"\bznajd[źz]\b", r"\bwygoogluj\b", r"\bpopatrz w sieci\b",
+    r"\bw (internecie|necie|sieci)\b", r"\bonline\b",
+    # aktualność / dane bieżące
+    r"\baktualn(e|y|a)\b", r"\bnajnowsz(e|y|a)\b", r"\bna bieżąco\b", r"\bteraz\b",
+    r"\bdzi(si|ś)aj\b", r"\bwczoraj\b", r"\bprzed chwil[ąa]\b",
+    # domeny zapytań
+    r"\bwynik meczu\b", r"\bterminarz\b", r"\btabela\b", r"\bkurs\b", r"\bcena\b",
+    r"\bnotowani(a|e)\b", r"\bpogoda\b", r"\bkurs (usd|eur|btc|eth)\b", r"\bakcj(e|a)\b",
+    r"\bpor[óo]wnaj cen(y|e)\b", r"\bofert(y|a)\b", r"\brecenzj(e|a)\b",
+    # „zrób research”, „zweryfikuj”
+    r"\bzr[óo]b research\b", r"\bresearch\b", r"\bzweryfikuj\b", r"\bpotwierd[źz]\b",
+    r"\bpoka[żz] ([śs]|s)r[óo]d[łl]a\b", r"\bpodaj linki?\b", r"\bdaj [śs]r[óo]d[łl]a\b",
+    # EN
+    r"\bsearch\b", r"\blook up\b", r"\bgoogle it\b", r"\bfind\b", r"\bcheck online\b",
+    r"\bcheck on the web\b", r"\blatest\b", r"\bcurrent\b", r"\bnews\b", r"\bresult\b",
+    r"\bscore\b", r"\bprice(s)?\b", r"\brates?\b", r"\bweather\b", r"\bgive me links?\b",
+    r"\bshow sources?\b", r"\bverify\b", r"\bdouble[- ]check\b", r"\bresearch it\b",
+]
+
+_NEG = [
+    # PL
+    r"\bbez internetu\b", r"\boffline\b", r"\bnie (sprawdz|sprawd[źz])\b", r"\bnie wyszukuj\b",
+    r"\bnie szukaj\b", r"\bbez neta\b", r"\bniczego nie sprawdzaj\b",
+    # EN
+    r"\bno internet\b", r"\boffline only\b", r"\bdon'?t (search|use web)\b", r"\bno web\b",
+]
+
+_POS_RE = [re.compile(p, re.IGNORECASE) for p in _POS]
+_NEG_RE = [re.compile(p, re.IGNORECASE) for p in _NEG]
+
+def _sanitize_text(t: str) -> str:
+    # usuń niewidzialne znaki, spłaszcz whitespace
+    t = (t or "").replace("\u200b"," ").replace("\u2060"," ")
+    t = re.sub(r"\s+", " ", t).strip()
+    return t
+
+def _find_trigger_phrase(text: str) -> Tuple[Optional[str], Optional[str]]:
+    for rx in _NEG_RE:
+        m = rx.search(text)
+        if m:
+            return (m.group(0), "negative_trigger")
+    for rx in _POS_RE:
+        m = rx.search(text)
+        if m:
+            return (m.group(0), "explicit_trigger")
+    return (None, None)
+
+def _should_use_web_from_text(text: str, internet_allowed: Optional[bool], force_web: Optional[bool]) -> Tuple[bool, str, Optional[str]]:
+    if internet_allowed is False:
+        return (False, "disabled_by_flag", None)
+    t = _sanitize_text(text)
+    if not t:
+        return (False, "no_text", None)
+    matched, reason = _find_trigger_phrase(t)
+    if reason == "negative_trigger":
+        return (False, reason, matched)
+    if reason == "explicit_trigger":
+        return (True, reason, matched)
+    if ALLOW_FORCE_WEB and bool(force_web) is True:
+        return (True, "force_web_flag", None)
+    return (False, "no_trigger", None)
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Auto tools (nie blokują — jeśli brak modułów, po prostu nic nie doklejają)
+
+async def _execute_auto_tool(endpoint: str, params: Dict[str, Any], user_message: str) -> Optional[str]:
+    import httpx
+    try:
+        if endpoint.startswith('/api/fashion'):
+            params.setdefault('brand',''); params.setdefault('item_type','')
+            params.setdefault('condition','bardzo dobry'); params.setdefault('platform','vinted')
+            params.setdefault('details', user_message)
+        elif endpoint.startswith('/api/auction'):
+            params.setdefault('title', user_message[:100]); params.setdefault('description', user_message)
+            params.setdefault('category','moda')
+        elif endpoint.startswith('/api/travel'):
+            params.setdefault('destination',''); params.setdefault('origin','Warszawa')
+        elif endpoint.startswith('/api/hacker'):
+            params.setdefault('target',''); params.setdefault('ports','common')
+        elif endpoint.startswith('/api/legal'):
+            params.setdefault('content', user_message); params.setdefault('document_type','pismo')
+        elif endpoint.startswith('/api/negocjator'):
+            params.setdefault('opis', user_message); params.setdefault('kwota', 0)
+        elif endpoint.startswith('/api/programista'):
+            params.setdefault('code',''); params.setdefault('language','python'); params.setdefault('prompt', user_message)
+        elif endpoint.startswith('/api/writing'):
+            params.setdefault('topic', user_message); params.setdefault('tone','professional')
+        elif endpoint.startswith('/api/nlp'):
+            params.setdefault('text', user_message)
+        elif endpoint.startswith('/api/memory'):
+            params.setdefault('content', user_message); params.setdefault('query', user_message)
+        elif endpoint.startswith('/api/media'):
+            params.setdefault('prompt', user_message)
+        elif endpoint.startswith('/api/research'):
+            params.setdefault('query', user_message)
+
+        async with httpx.AsyncClient(timeout=30) as client:
+            r = await client.post("http://127.0.0.1:8080"+endpoint, json=params, headers={"Authorization": f"Bearer {AUTH_TOKEN}"})
+            if r.status_code != 200:
+                log_warning(f"[AUTO_TOOL] HTTP {r.status_code}: {r.text[:200]}")
+                return None
+            try:
+                data = r.json()
+            except Exception:
+                return r.text[:1000]
+            return _format_tool_result(endpoint, data, user_message)
+    except Exception as e:
+        log_warning(f"[AUTO_TOOL] Error: {e}")
+        return None
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Format wyników tools/web (jak poprzednio, rozszerzone)
+
+def _format_tool_result(endpoint: str, data: Dict[str, Any], user_message: str = "") -> str:
+    # FASHION
+    if '/fashion/description' in endpoint and data.get('success'):
+        return ("📝 WYGENEROWANY OPIS AUKCJI:\n\n"
+                f"**Tytuł:** {data.get('title','Brak')}\n\n"
+                f"**Opis:**\n{data.get('description','Brak')}\n\n"
+                f"**Tagi:** {', '.join(data.get('tags',[]))}\n"
+                f"**Hashtagi:** {' '.join(data.get('hashtags',[]))}")
+    if '/fashion/price' in endpoint and data.get('success'):
+        rng = data.get('price_range',{}) ; factors = "\n".join('• '+str(f) for f in data.get('factors',[]))
+        return ("💰 WYCENA PRZEDMIOTU:\n\n"
+                f"**Szacowana cena:** {data.get('estimated_price',0)} PLN\n"
+                f"**Zakres:** {rng.get('min',0)} - {rng.get('max',0)} PLN\n\n"
+                f"**Czynniki wpływające:**\n{factors}")
+    if '/fashion/outfit' in endpoint and data.get('success'):
+        o = data.get('outfit',{}) ; items = "\n".join('• '+str(i) for i in o.get('suggested_items',[]))
+        return ("👔 PROPOZYCJA STYLIZACJI:\n\n"
+                f"**Okazja:** {o.get('occasion','Ogólna')}\n**Styl:** {o.get('style','Casual')}\n\n"
+                f"**Elementy:**\n{items}\n\n"
+                f"**Paleta kolorów:** {', '.join(o.get('color_palette',[]))}\n"
+                f"**Tip:** {o.get('weather_tip','')}")
+    # AUCTION
+    if '/auction/analyze' in endpoint and data.get('success'):
+        sugg = "\n".join('• '+str(s) for s in (data.get('title_analysis',{}) or {}).get('suggestions',[])[:5])
+        return ("📊 ANALIZA AUKCJI:\n\n"
+                f"**Ocena:** {data.get('grade','?')} ({data.get('overall_score',0)}/100 pkt)\n\n"
+                f"**Tytuł:** {(data.get('title_analysis',{}) or {}).get('score',0)}/25 pkt\n"
+                f"**Opis:** {(data.get('description_analysis',{}) or {}).get('score',0)}/35 pkt\n\n"
+                f"**Sugestie:**\n{sugg}")
+    # TRAVEL
+    if '/travel' in endpoint:
+        r = (data.get('results') or [data])[0]
+        return ("✈️ PROPOZYCJA PODRÓŻY:\n\n"
+                f"**Destynacja:** {r.get('destination', r.get('name','Nieznana'))}\n"
+                f"**Cena:** {r.get('price', r.get('estimated_price','N/A'))} PLN\n"
+                f"**Czas trwania:** {r.get('duration','7 dni')}\n\n"
+                f"{r.get('description','')}")
+    # HACKER
+    if '/hacker/portscan' in endpoint and data.get('success'):
+        ports = data.get('open_ports',[])
+        listing = "\n".join(f"  • Port {p.get('port')}: {p.get('service','?')}" for p in ports[:10])
+        return ("🔍 WYNIK SKANOWANIA PORTÓW:\n\n"
+                f"**Target:** {data.get('target','?')}\n**Czas skanowania:** {data.get('scan_time','?')}s\n\n"
+                f"**Otwarte porty:**\n{listing if ports else '  Brak otwartych portów'}")
+    if '/hacker/recon' in endpoint and data.get('success'):
+        return ("🕵️ REKONESANS:\n\n"
+                f"**Target:** {data.get('target','?')}\n**DNS:** {data.get('dns',{})}\n"
+                f"**WHOIS:** {str(data.get('whois',{}))[:300]}\n"
+                f"**Tech Stack:** {', '.join(data.get('tech_stack',[]))}")
+    if '/hacker/headers' in endpoint and data.get('success'):
+        hdrs = data.get('headers',{}) or {}
+        lines = "\n".join(f"  • {k}: {'✓' if (v or {}).get('present') else '✗'}" for k,v in hdrs.items())
+        return ("🛡️ ANALIZA NAGŁÓWKÓW:\n\n"
+                f"**URL:** {data.get('url','?')}\n**Score:** {data.get('score',0)}/100\n\n"
+                f"**Nagłówki:**\n{lines}")
+    # LEGAL
+    if '/legal/generate' in endpoint and data.get('success'):
+        return "⚖️ WYGENEROWANE PISMO:\n\n"+data.get('response', data.get('content','Brak treści'))
+    if '/legal/analyze' in endpoint and data.get('success'):
+        return ("📋 ANALIZA PISMA:\n\n"
+                f"**Typ:** {data.get('document_type','?')}\n**Nadawca:** {data.get('sender','?')}\n"
+                f"**Termin:** {data.get('deadline','Brak')}\n\n"
+                f"**Podsumowanie:**\n{data.get('summary', data.get('analysis','Brak analizy'))}")
+    if '/legal/deadline' in endpoint:
+        return ("⏰ OBLICZONY TERMIN:\n\n"
+                f"**Termin:** {data.get('deadline', data.get('date','?'))}\n"
+                f"**Dni do terminu:** {data.get('days_left','?')}")
+    # NEGOCJATOR
+    if '/negocjator/przedawnienie' in endpoint:
+        return ("📅 ANALIZA PRZEDAWNIENIA:\n\n"
+                f"**Status:** {data.get('status','?')}\n"
+                f"**Data przedawnienia:** {data.get('data_przedawnienia','?')}\n"
+                f"**Czy przedawniony:** {'TAK ✓' if data.get('przedawniony') else 'NIE ✗'}\n\n"
+                f"{data.get('opis','')}")
+    if '/negocjator/ugody' in endpoint:
+        return "🤝 PROPOZYCJA UGODY:\n\n"+data.get('propozycja', data.get('content','Brak propozycji'))
+    if '/negocjator/szanse' in endpoint:
+        return ("⚖️ OCENA SZANS:\n\n"
+                f"**Szanse na wygraną:** {data.get('szanse','?')}%\n"
+                f"**Rekomendacja:** {data.get('rekomendacja','?')}\n\n"
+                f"{data.get('uzasadnienie','')}")
+    # PROGRAMISTA
+    if '/programista/execute' in endpoint:
+        out = data.get('output', data.get('result', data.get('stdout','Brak wyniku')))
+        err = data.get('error', data.get('stderr',''))
+        return "💻 WYNIK WYKONANIA:\n\n```\n"+str(out)+"\n```\n"+(f"**Błąd:** {err}" if err else "")
+    if '/programista/analyze' in endpoint or '/programista/explain' in endpoint:
+        return "🔍 ANALIZA KODU:\n\n"+str(data.get('analysis', data.get('explanation', data.get('result','Brak analizy'))))
+    if '/programista/debug' in endpoint:
+        return ("🐛 DEBUGOWANIE:\n\n"
+                f"**Problem:** {data.get('issue', data.get('problem','?'))}\n"
+                f"**Rozwiązanie:** {data.get('solution', data.get('fix','?'))}\n\n"
+                "**Poprawiony kod:**\n```\n"+str(data.get('fixed_code',''))+"\n```")
+    if '/programista/generate' in endpoint:
+        return "💻 WYGENEROWANY KOD:\n\n```"+str(data.get('language',''))+"\n"+str(data.get('code', data.get('result','Brak kodu')))+"\n```"
+    # WRITING
+    if '/writing' in endpoint:
+        return "✍️ WYGENEROWANY TEKST:\n\n"+str(data.get('content', data.get('text', data.get('result','Brak tekstu'))))
+    # NLP
+    if '/nlp/sentiment' in endpoint:
+        return ("😊 ANALIZA SENTYMENTU:\n\n"
+                f"**Wynik:** {data.get('sentiment','?')}\n**Score:** {data.get('score','?')}\n"
+                f"**Emocje:** {', '.join(data.get('emotions',[]))}")
+    if '/nlp/summarize' in endpoint:
+        return "📝 STRESZCZENIE:\n\n"+str(data.get('summary', data.get('result','Brak streszczenia')))
+    if '/lang/translate' in endpoint:
+        return "🌍 TŁUMACZENIE:\n\n"+str(data.get('translation', data.get('result', data.get('text','Brak tłumaczenia'))))
+    # MEMORY
+    if '/memory/add' in endpoint:
+        return "💾 ZAPISANO DO PAMIĘCI:\n\n"+str(data.get('message','Zapisano pomyślnie'))
+    if '/memory/search' in endpoint:
+        res = data.get('results',[])
+        if res:
+            return "🧠 ZNALEZIONE WSPOMNIENIA:\n\n" + "\n".join('• '+str(r.get('content',r))[:200] for r in res[:5])
+        return "Nie znaleziono pasujących wspomnień."
+    # MEDIA
+    if '/media/generate' in endpoint and data.get('success'):
+        return ("🎨 WYGENEROWANO OBRAZ:\n\n"
+                f"**URL:** {data.get('url', data.get('image_url','?'))}\n"
+                f"**Prompt:** {data.get('prompt', user_message)[:100]}")
+    # VISION
+    if '/vision/analyze' in endpoint:
+        return "👁️ ANALIZA OBRAZU:\n\n"+str(data.get('description', data.get('analysis', data.get('result','Brak opisu'))))
+    # RESEARCH
+    if '/research/search' in endpoint:
+        res = data.get('results',[])
+        if res:
+            return "🔍 WYNIKI WYSZUKIWANIA:\n\n" + "\n".join(f"• {r.get('title','?')}: { (r.get('snippet','') or '')[:150] }" for r in res[:5])
+        return "Brak wyników wyszukiwania."
+    # ML
+    if '/ml/predict' in endpoint:
+        return ("📈 PREDYKCJA:\n\n"
+                f"**Wynik:** {data.get('prediction', data.get('result','?'))}\n"
+                f"**Pewność:** {data.get('confidence','?')}%")
+    # PSYCHE
+    if '/psyche/analyze' in endpoint:
+        return "🧠 ANALIZA PSYCHOLOGICZNA:\n\n"+str(data.get('analysis', data.get('result','Brak analizy')))
+
+    # Fallback
+    for k in ('result','content','data','response','output','text'):
+        if data.get(k) is not None:
+            return "✅ **Wynik:**\n\n"+str(data[k])[:1500]
+    return json.dumps(data, ensure_ascii=False)[:1000]
+
+# ────────────────────────────────────────────────────────────────────────────────
+# Pomocnicze
+
+def _last_user_text(msgs: List[Message]) -> str:
+    for m in reversed(msgs):
+        if (m.role or "").lower() == "user":
+            return m.content or ""
+    return ""
+
+def _attachments_context(attachments: List[Dict[str,Any]]) -> Tuple[str, Dict[str,int]]:
+    if not attachments: 
+        return "", {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    stats = {"total":0,"text":0,"pdf":0,"docx":0,"image":0,"other":0,"errors":0}
+    ctx = ""
+    try:
+        from pathlib import Path
+        workspace = Path(os.getenv("WORKSPACE", "."))
+        uploads = workspace / "uploads"
+        for att in attachments:
+            stats["total"] += 1
+            name = att.get("name", att.get("filename", "plik"))
+            file_id = att.get("id","")
+            file_url = att.get("url","")
+            path = uploads / file_id if file_id else (uploads / file_url.replace("/api/files/","") if file_url and file_url.startswith("/api/files/") else None)
+
+            def _append(txt: str):
+                nonlocal ctx
+                ctx += txt
+
+            if path and path.exists():
+                ext = path.suffix.lower()
+                try:
+                    if ext in {'.txt','.md','.json','.csv','.xml','.html','.py','.js','.ts','.css','.log','.yaml','.yml','.ini','.cfg','.conf'}:
+                        content = path.read_text(encoding='utf-8', errors='ignore')[:15000]
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]:\n```\n{content}\n```")
+                        stats["text"] += 1
+                    elif ext == '.pdf':
+                        try:
+                            import fitz
+                            doc = fitz.open(str(path))
+                            t = ""
+                            for page in doc[:10]:
+                                t += page.get_text()[:3000]
+                            doc.close()
+                            if t.strip():
+                                _append(f"\n\n📎 ZAŁĄCZNIK PDF [{name}]:\n```\n{t[:10000]}\n```")
+                            else:
+                                _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF] bez tekstu")
+                            stats["pdf"] += 1
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]")
+                            stats["pdf"] += 1
+                    elif ext in {'.docx'}:
+                        try:
+                            import docx  # python-docx
+                            d = docx.Document(str(path))
+                            t = "\n".join(p.text for p in d.paragraphs)[:10000]
+                            _append(f"\n\n📎 ZAŁĄCZNIK DOCX [{name}]:\n```\n{t}\n```")
+                        except Exception:
+                            _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]")
+                        stats["docx"] += 1
+                    elif ext in {'.png','.jpg','.jpeg','.gif','.webp','.bmp'}:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]")
+                        stats["image"] += 1
+                    else:
+                        _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK {ext.upper()}]")
+                        stats["other"] += 1
+                except Exception:
+                    _append(f"\n\n📎 ZAŁĄCZNIK [{name}]: (błąd odczytu)")
+                    stats["errors"] += 1
+            else:
+                mime = (att.get("mime") or "").lower()
+                if "image" in mime or att.get("kind") == "image":
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [OBRAZ]"
+                    stats["image"] += 1
+                elif "pdf" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PDF]"
+                    stats["pdf"] += 1
+                elif "docx" in mime:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [DOCX]"
+                    stats["docx"] += 1
+                else:
+                    ctx += f"\n\n📎 ZAŁĄCZNIK [{name}]: [PLIK]"
+                    stats["other"] += 1
+    except Exception as e:
+        log_warning(f"[ATTACH] Error: {e}")
+        stats["errors"] += 1
+    return ctx, stats
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant — zwykły
+
+@router.post("/assistant", response_model=ChatResponse)
+async def chat_assistant(body: ChatRequest, req: Request):
+    t0 = time.time()
+    try:
+        from .config import MEMORY_ENABLED
+    except Exception:
+        MEMORY_ENABLED = True
+    try:
+        from .memory import memory_add_conversation
+    except Exception:
+        memory_add_conversation = _noop
+    try:
+        from .sessions import add_conversation_pair
+    except Exception:
+        add_conversation_pair = _noop
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    last_user = _sanitize_text(_last_user_text(body.messages))
+    if last_user:
+        save_message(user_id, "user", last_user, tags=["chat"])
+
+    if cognitive_engine is None:
+        raise HTTPException(500, "Cognitive engine not available")
+
+    result = await cognitive_engine.process_message(user_id, [m.dict() for m in body.messages], req)
+
+    # Pamięć + sesja
+    if MEMORY_ENABLED and last_user and result.get("answer"):
+        try:
+            memory_add_conversation(
+                user_id=user_id,
+                user_msg=last_user,
+                assistant_msg=result["answer"],
+                intent=result.get("metadata", {}).get("intent","chat"),
+            )
+            log_info(f"[MEMORY] Conversation saved ({user_id})")
+        except Exception as e:
+            log_warning(f"[MEMORY] Save failed: {e}")
+
+    if session_id and last_user and result.get("answer"):
+        try:
+            add_conversation_pair(session_id, last_user, result["answer"], user_attachments=body.attachments or [], user_id=user_id)
+            log_info(f"[SESSION] Pair saved ({session_id})")
+        except Exception as e:
+            log_warning(f"[SESSION] Save failed: {e}")
+
+    # diagnostyka
+    meta = {**result.get("metadata", {}), "session_id": session_id,
+            "durations_ms": {"total": int(1000*(time.time()-t0))}}
+    return ChatResponse(
+        ok=True,
+        answer=result.get("answer","Error processing response."),
+        sources=result.get("sources",[]),
+        metadata=meta
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /assistant/stream — SSE
+
+@router.post("/assistant/stream")
+async def chat_assistant_stream(body: ChatRequest, req: Request):
+    try:
+        from .config import MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT
+    except Exception:
+        MEMORY_ENABLED, MORDZIX_SYSTEM_PROMPT = True, ""
+    try:
+        from .memory import memory_add_conversation
+    except Exception:
+        memory_add_conversation = _noop
+    try:
+        from .sessions import add_conversation_pair
+    except Exception:
+        add_conversation_pair = _noop
+    try:
+        from .intent_detector import detect_intent, get_mode_prompt_addon
+    except Exception:
+        def detect_intent(_): 
+            class _I: mode="casual"; needs_web_search=False; tool_call=None; tool_params=None; tool_description=""
+            return _I()
+        def get_mode_prompt_addon(_): return ""
+
+    if call_llm_stream_with_fallback is None:
+        raise HTTPException(500, "LLM streaming not available")
+
+    user_id = _auth_with_rate_limit(req, RATE_LIMIT_CHAT_STREAM)
+
+    if len(body.messages) > MAX_MESSAGES_COUNT:
+        raise HTTPException(400, f"Too many messages (max {MAX_MESSAGES_COUNT})")
+    for m in body.messages:
+        if len(m.content or "") > MAX_MESSAGE_LENGTH:
+            raise HTTPException(413, f"Message too long (max {MAX_MESSAGE_LENGTH} chars)")
+
+    session_id = body.session_id
+    _validate_session_ownership(session_id, user_id)
+
+    attachments = body.attachments or []
+    last_user = _sanitize_text(_last_user_text(body.messages))
+
+    attach_ctx, attach_stats = _attachments_context(attachments)
+
+    async def generate() -> AsyncIterator[str]:
+        full = ""
+        error = False
+        t0 = time.time()
+
+        web_ctx = ""
+        web_used, reason, matched = _should_use_web_from_text(
+            last_user, internet_allowed=body.internet_allowed, force_web=body.force_web
+        )
+
+        try:
+            # start
+            yield "data: " + json.dumps({"type":"start"}) + "\n\n"
+
+            intent = detect_intent(last_user)
+            mode_addon = get_mode_prompt_addon(intent.mode)
+
+            log_info(f"[STREAM] mode={intent.mode} web(front)={body.web_search} -> use_web={web_used} reason={reason} match={matched}")
+
+            # auto tool
+            tool_ctx = ""
+            if intent.tool_call:
+                try:
+                    r = await _execute_auto_tool(intent.tool_call, intent.tool_params or {}, last_user)
+                    if r:
+                        tool_ctx = f"\n\n🔧 WYNIK NARZĘDZIA ({intent.tool_description}):\n{r}\n"
+                except Exception as e:
+                    log_warning(f"[STREAM] tool error: {e}")
+
+            # web search
+            if web_used:
+                try:
+                    from .research_policy import smart_web_search
+                    q = f"{last_user} {datetime.now().strftime('%Y')}"
+                    res = await smart_web_search(q, max_results=WEB_MAX_RESULTS)
+                    if res:
+                        today = datetime.now().strftime("%d.%m.%Y")
+                        lines = []
+                        for r in res[:WEB_MAX_RESULTS]:
+                            title = r.get("title","")
+                            snip  = (r.get("snippet","") or "")[:400]
+                            url   = r.get("url","")
+                            lines.append(f"• {title}: {snip} (źródło: {url})")
+                        web_ctx = "\n\n🔍 AKTUALNE INFORMACJE Z INTERNETU (DZISIAJ: "+today+"):\n" + "\n".join(lines)
+                    else:
+                        web_ctx = "\n\n⚠️ Brak wyników wyszukiwania."
+                except Exception as e:
+                    web_ctx = "\n\n⚠️ Wyszukiwanie w internecie nie powiodło się."
+                    log_warning(f"[STREAM] web error: {e}")
+
+            # system prompt
+            system_content = (MORDZIX_SYSTEM_PROMPT or "") + "\n" + mode_addon + tool_ctx + attach_ctx
+            if web_ctx and web_used:
+                system_content += "\n\n=== AKTUALNE DANE Z INTERNETU ===\n" + web_ctx + "\n=== KONIEC DANYCH Z INTERNETU ==="
+
+            messages = [{"role":"system","content":system_content}]
+            messages.extend({"role":m.role, "content":m.content} for m in body.messages)
+
+            start = time.time()
+            async for chunk in stream_first_or_fallback(llm_messages, model_override=stream_model):
+                if time.time() - start > STREAM_TIMEOUT_S:
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":f"Stream timeout after {STREAM_TIMEOUT_S}s"}) + "\n\n"
+                    log_warning(f"[STREAM] timeout user={user_id}")
+                    break
+                s = chunk if isinstance(chunk, str) else str(chunk)
+                if s.startswith("[ERROR]"):
+                    error = True
+                    yield "data: " + json.dumps({"type":"error","message":s}) + "\n\n"
+                    break
+                full += s
+                yield "data: " + json.dumps({"type":"chunk","content":s}) + "\n\n"
+
+            if not error:
+                meta = {
+                    "streaming": True,
+                    "user_id": user_id,
+                    "session_id": session_id,
+                    "web_used": web_used,
+                    "web_reason": reason,
+                    "web_matched_phrase": matched,
+                    "attachments": attach_stats,
+                    "durations_ms": {"total": int(1000*(time.time()-t0))}
+                }
+                yield "data: " + json.dumps({"type":"complete","answer":full,"metadata":meta}) + "\n\n"
+
+            # zapisy
+            try:
+                from .config import MEMORY_ENABLED as _ME
+            except Exception:
+                _ME = True
+            if _ME and last_user and full and not error:
+                try:
+                    memory_add_conversation(user_id=user_id, user_msg=last_user, assistant_msg=full, intent="chat")
+                except Exception as e:
+                    log_warning(f"[MEMORY] save failed: {e}")
+            if session_id and last_user and full and not error:
+                try:
+                    add_conversation_pair(session_id, last_user, full, user_attachments=attachments, user_id=user_id)
+                except Exception as e:
+                    log_warning(f"[SESSION] save failed: {e}")
+
+        except Exception as e:
+            log_warning(f"[STREAM] fatal: {e}")
+            yield "data: " + json.dumps({"type":"error","message":str(e)}) + "\n\n"
+
+    return StreamingResponse(
+        generate(),
+        media_type="text/event-stream",
+        headers={"Cache-Control":"no-cache","Connection":"keep-alive","X-Accel-Buffering":"no"}
+    )
+
+# ────────────────────────────────────────────────────────────────────────────────
+# /auto — autonauka
+
+class AutoLearnRequest(BaseModel):
+    query: str
+    user_id: Optional[str] = "default"
+    force_learn: bool = True
+
+@router.post("/auto", response_model=ChatResponse)
+async def force_auto_learn(body: AutoLearnRequest, req: Request):
+    try:
+        from core.research import autonauka
+    except Exception:
+        raise HTTPException(500, "Autonauka module not available")
+
+    user_id = _auth_with_rate_limit(req, limit=20)
+
+    try:
+        res = await autonauka(body.query, topk=8, deep_research=body.force_learn, user_id=user_id)
+        facts = res.get("facts",[]) or []
+        sources = res.get("sources",[]) or []
+        answer = f"Wykonałem autonaukę dla zapytania: '{body.query}'\n\n"
+        if facts:
+            answer += "📚 Najważniejsze fakty:\n\n" + "\n\n".join(f"{i+1}. {f}" for i,f in enumerate(facts[:5])) + "\n\n"
+        if sources:
+            answer += "📑 Źródła:\n\n" + "\n".join(f"{i+1}. {s.get('title','Źródło')} - {s.get('url','#')}" for i,s in enumerate(sources[:5])) + "\n"
+        answer += f"\nZnaleziono {res.get('source_count',0)} źródeł. Wiedza została zapisana."
+        return ChatResponse(ok=True, answer=answer, sources=sources[:5], metadata={
+            "auto_learned": True,
+            "source_count": res.get("source_count",0),
+            "facts_count": len(facts),
+            "query": body.query,
+            "deep_research": body.force_learn,
+            "powered_by": res.get("powered_by","unknown"),
+        })
+    except Exception as e:
+        log_warning(f"[AUTO] error: {e}")
+        return ChatResponse(ok=False, answer=f"Błąd podczas autonauki: {str(e)}", metadata={"error": str(e)})
+
+# ────────────────────────────────────────────────────────────────────────────────
+# BOOST PACK — dopinka (NIC nie usuwa, tylko rozszerza istniejący kod)
+
+import asyncio as _boost_asyncio
+from typing import Tuple as _boost_Tuple
+
+# 1) Dodatkowe triggery (PL/EN) — eksplicytny web tylko na te frazy
+_POS_EXTRA = [
+    # PL – polecenia / zapytania
+    r"\bsprawd[źz] prosz[ęe]\b", r"\bpopro[sś] sprawd[źz]\b", r"\bprzekop\b", r"\bprzejrzyj\b",
+    r"\bwyszukasz?\b", r"\bposzukaj\b", r"\bgoogle\b", r"\bwygoogl(u|uj)\b",
+    r"\bpoka[żz] [śs]r[óo]d[łl]a\b", r"\bpodaj link(i|i)?\b", r"\bdaj link(i|i)?\b",
+    r"\bzr[óo]b research\b", r"\bresearch\b", r"\bzweryfikuj\b", r"\bpotwierd[źz]\b",
+    r"\bw (internecie|sieci|necie)\b", r"\bonline\b",
+    # aktualność
+    r"\bnajnowsz(e|y|a)\b", r"\baktualn(e|y|a)\b", r"\bteraz\b", r"\bdzi(si|ś)aj\b", r"\bwczoraj\b",
+    # sport/finanse/rynek
+    r"\bwynik (meczu|spotkania)\b", r"\b(kiedy|kto) gra\b", r"\bterminarz\b", r"\btabela\b",
+    r"\bkurs( (usd|eur|pln|btc|eth))?\b", r"\bnotowani(a|e)\b", r"\bcena(y)?\b",
+    r"\bpor[óo]wnaj cen(y|e)\b", r"\brecenzj(e|a)\b", r"\bofert(y|a)\b",
+    # EN
+    r"\bplease (check|search)\b", r"\bsearch\b", r"\blook up\b", r"\bfind\b", r"\bgoogle it\b",
+    r"\bcheck (online|on the web)\b", r"\bverify\b", r"\bdouble[- ]check\b",
+    r"\bshow sources?\b", r"\bgive me links?\b", r"\blatest\b", r"\bcurrent\b", r"\bnews\b",
+    r"\bscore\b", r"\bfixture(s)?\b", r"\bstandings?\b", r"\bprice(s)?\b", r"\brates?\b", r"\bweather\b",
+]
+
+_NEG_EXTRA = [
+    r"\bbez (internetu|sieci|neta)\b", r"\boffline\b", r"\bnie (sprawdzaj|wyszukuj|szukaj)\b",
+    r"\bdon'?t (search|use (the )?web)\b", r"\bno (web|internet)\b"
+]
+
+try:
+    # dolejemy do istniejących list/kompilacji
+    _POS.extend(_POS_EXTRA)           # noqa: F821 (definiowane wyżej w pliku)
+    _NEG.extend(_NEG_EXTRA)           # noqa: F821
+    _POS_RE.extend(re.compile(p, re.IGNORECASE) for p in _POS_EXTRA)  # noqa: F821
+    _NEG_RE.extend(re.compile(p, re.IGNORECASE) for p in _NEG_EXTRA)  # noqa: F821
+    log_info(f"[BOOST] Triggery: +{len(_POS_EXTRA)}/+{len(_NEG_EXTRA)} dodane.")  # noqa: F821
+except Exception as _boost_e:
+    log_warning(f"[BOOST] Nie udało się rozszerzyć triggerów: {_boost_e}")        # noqa: F821
+
+# 1a) Triggery z ENV (po przecinku), np. CHAT_WEB_EXTRA_POS="sprawdź wynik, podaj notowania"
+try:
+    _pos_env = [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_POS","").split(",") if p.strip()]  # noqa: F821
+    _neg_env = [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_NEG","").split(",") if p.strip()]  # noqa: F821
+    if _pos_env:
+        _POS.extend(_pos_env)                             # noqa: F821
+        _POS_RE.extend(re.compile(p, re.IGNORECASE) for p in _pos_env)  # noqa: F821
+    if _neg_env:
+        _NEG.extend(_neg_env)                             # noqa: F821
+        _NEG_RE.extend(re.compile(p, re.IGNORECASE) for p in _neg_env)  # noqa: F821
+    if _pos_env or _neg_env:
+        log_info(f"[BOOST] Triggery z ENV: +{len(_pos_env)}/+{len(_neg_env)}")   # noqa: F821
+except Exception as _boost_e:
+    log_warning(f"[BOOST] ENV triggers error: {_boost_e}")                      # noqa: F821
+
+# 2) Cache + throttling dla smart_web_search (przez monkey-patch modułu research_policy)
+CHAT_WEB_CACHE_TTL_S = _env_int("CHAT_WEB_CACHE_TTL_S", 180)   # noqa: F821
+CHAT_WEB_CACHE_SIZE  = _env_int("CHAT_WEB_CACHE_SIZE", 256)    # noqa: F821
+
+_web_cache: Dict[_boost_Tuple[str,int], _boost_Tuple[float, list]] = {}  # noqa: F821
+_web_lock = _boost_asyncio.Lock()
+
+def _boost_norm_key(q: str) -> str:
+    q = (q or "").lower()
+    q = re.sub(r"\s+", " ", q).strip()
+    # drobne ujednolicenia: juventus turyn → juventus
+    q = q.replace("juventus turyn","juventus")
+    return q
+
+async def _smart_web_search_cached_impl(query: str, max_results: int = 8):
+    key = (_boost_norm_key(query), int(max_results or 8))
+    now = time.time()
+    cached = _web_cache.get(key)
+    if cached and (now - cached[0]) < CHAT_WEB_CACHE_TTL_S:
+        return cached[1]
+    try:
+        from . import research_policy as _rp
+    except Exception:
+        return []
+    try:
+        # jeżeli już opakowane – wołamy oryginał schowany pod _SMART_WEB_SEARCH_ORIG
+        if hasattr(_rp, "_SMART_WEB_SEARCH_ORIG"):
+            res = await _rp._SMART_WEB_SEARCH_ORIG(query, max_results)
+        else:
+            res = await _rp.smart_web_search(query, max_results)
+    except Exception as _e:
+        log_warning(f"[BOOST] smart_web_search real error: {_e}")  # noqa: F821
+        res = []
+    # zapisz cache (prosty LRU-prune przez pop pierwszego elementu)
+    _web_cache[key] = (now, (res or [])[:max_results])
+    if len(_web_cache) > CHAT_WEB_CACHE_SIZE:
+        try:
+            for _ in range(len(_web_cache) - CHAT_WEB_CACHE_SIZE):
+                _web_cache.pop(next(iter(_web_cache)))
+        except Exception:
+            _web_cache.clear()
+    return (res or [])[:max_results]
+
+# monkey-patch przy imporcie tego pliku:
+try:
+    from . import research_policy as _rp  # noqa: F401
+    # Jeżeli nie opakowaliśmy wcześniej – wstrzykujemy wrapper z cachem
+    if not hasattr(_rp, "_SMART_WEB_SEARCH_ORIG"):
+        _rp._SMART_WEB_SEARCH_ORIG = _rp.smart_web_search
+        async def smart_web_search(query: str, max_results: int = 8):
+            async with _web_lock:
+                return await _smart_web_search_cached_impl(query, max_results)
+        _rp.smart_web_search = smart_web_search
+        log_info("[BOOST] research_policy.smart_web_search → wrapped with cache")  # noqa: F821
+except Exception as _boost_e:
+    log_warning(f"[BOOST] Patch smart_web_search failed: {_boost_e}")            # noqa: F821
+
+# 3) Lekkie „anti-hallucination” do system prompt (włącz/wyłącz ENV CHAT_INJECT_GUARD=1/0; domyślnie 1)
+if os.getenv("CHAT_INJECT_GUARD", "1").strip() == "1":  # noqa: F821
+    try:
+        from . import config as _cfg
+        _guard = (
+            "Używaj WYŁĄCZNIE danych z sekcji „AKTUALNE DANE Z INTERNETU”,"
+            " gdy są dołączone. Jeśli brakuje informacji — powiedz to wprost."
+            " Nie wymyślaj dat, wyników ani cen."
+        )
+        _cfg.MORDZIX_SYSTEM_PROMPT = (_cfg.MORDZIX_SYSTEM_PROMPT or "") + "\n\n" + _guard
+        log_info("[BOOST] Guard dopisany do MORDZIX_SYSTEM_PROMPT")              # noqa: F821
+    except Exception as _boost_e:
+        log_warning(f"[BOOST] Guard inject failed: {_boost_e}")                  # noqa: F821
+
+# 4) Malutkie API do wglądu w cache (nie eksportujemy jako endpoint; tylko do logów/dev)
+def _boost_dump_web_cache_stats() -> Dict[str, int]:
+    try:
+        return {"entries": len(_web_cache), "ttl_s": CHAT_WEB_CACHE_TTL_S, "size_limit": CHAT_WEB_CACHE_SIZE}
+    except Exception:
+        return {"entries": 0, "ttl_s": CHAT_WEB_CACHE_TTL_S, "size_limit": CHAT_WEB_CACHE_SIZE}
+
+log_info(f"[BOOST] Ready. Cache={_boost_dump_web_cache_stats()}")                # noqa: F821
+# ────────────────────────────────────────────────────────────────────────────────
+# ────────────────────────────────────────────────────────────────────────────────
+# BOOST PACK v2 — APPEND-ONLY (NIC nie usuwa ani nie nadpisuje Twoich sekcji)
+# Cel:
+# 1) Więcej fraz wyzwalających web (PL/EN) + dodawanie przez ENV
+# 2) Cache + lock dla smart_web_search (mniej strzałów)
+# 3) Delikatny guard anty-halucynacji (ENV: CHAT_INJECT_GUARD=1)
+# 4) Ulepszone formatowanie wyników tooli (zamyka luki „kod”/„błąd”)
+# Wszystko robione przez monkey-patch/wrapper — bez ruszania Twojej logiki.
+
+import re, os, time, asyncio
+from typing import Dict, Tuple
+
+# ——— Helpers na ENV (bez twardych zależności)
+def _bp_env_int(k: str, default: int) -> int:
+    try:
+        return int(str(os.getenv(k, default)).strip())
+    except Exception:
+        return default
+
+def _bp_env_bool(k: str, default: bool) -> bool:
+    v = str(os.getenv(k, "1" if default else "0")).strip().lower()
+    return v in ("1","true","yes","y","on")
+
+# ——— 1) Dodatkowe triggery PL/EN + własne z ENV
+_BP_POS = [
+    # PL – wyraźne polecenia
+    r"\bsprawd[źz] (w )?(internecie|sieci|necie)\b", r"\bwyszukaj\b", r"\bposzukaj\b",
+    r"\bprzejrzyj\b", r"\bprzekop\b", r"\bgoogle\b", r"\bwygoogluj\b", r"\bpodaj linki?\b",
+    r"\bpoka[żz] [śs]r[óo]d[łl]a\b", r"\bzweryfikuj\b", r"\bpotwierd[źz]\b", r"\bzr[oó]b research\b",
+    # aktualność
+    r"\bnajnowsze?\b", r"\baktualne?\b", r"\bdzisiaj\b", r"\bdziś\b", r"\bteraz\b", r"\bwczoraj\b",
+    # sport/terminy
+    r"\bwynik (meczu|spotkania)\b", r"\bterminarz\b", r"\btabela\b", r"\bskład(y)?\b",
+    # ceny/rynki
+    r"\bcena(y)?\b", r"\bnotowania\b", r"\bkurs( (usd|eur|pln|btc|eth))?\b", r"\bpor[óo]wnaj cen(y|e)\b",
+    r"\brecenzje?\b", r"\bofert(y|a)\b",
+    # EN – polecenia
+    r"\bplease (check|search)\b", r"\bsearch\b", r"\blook up\b", r"\bfind\b", r"\bgoogle it\b",
+    r"\bcheck (online|on the web)\b", r"\bverify\b", r"\bdouble[- ]check\b", r"\bshow sources?\b",
+    r"\bgive me links?\b", r"\blatest\b", r"\bcurrent\b", r"\bnews\b",
+    r"\bscore\b", r"\bfixtures?\b", r"\bstandings?\b", r"\bprices?\b", r"\brates?\b", r"\bweather\b",
+]
+
+_BP_NEG = [
+    r"\bbez (internetu|sieci|neta)\b", r"\boffline\b",
+    r"\bnie (sprawdzaj|wyszukuj|szukaj)\b",
+    r"\bdon'?t (search|use (the )?web)\b", r"\bno (web|internet)\b"
+]
+
+# Własne frazy z ENV: CHAT_WEB_EXTRA_POS / CHAT_WEB_EXTRA_NEG (po przecinku)
+try:
+    _pos_env = [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_POS","").split(",") if p.strip()]
+    _neg_env = [p.strip() for p in os.getenv("CHAT_WEB_EXTRA_NEG","").split(",") if p.strip()]
+    if _pos_env: _BP_POS.extend(_pos_env)
+    if _neg_env: _BP_NEG.extend(_neg_env)
+except Exception as _e:
+    try: log_warning(f"[BOOST] ENV triggers error: {_e}")
+    except: pass
+
+_BP_POS_RE = [re.compile(p, re.IGNORECASE) for p in _BP_POS]
+_BP_NEG_RE = [re.compile(p, re.IGNORECASE) for p in _BP_NEG]
+
+def _bp_norm_key(q: str) -> str:
+    q = (q or "").lower()
+    q = re.sub(r"\s+", " ", q).strip()
+    q = q.replace("juventus turyn","juventus")
+    return q
+
+def _bp_should_web(text: str) -> Tuple[bool, str]:
+    t = text or ""
+    for r in _BP_NEG_RE:
+        if r.search(t): return (False, f"neg:{r.pattern}")
+    for r in _BP_POS_RE:
+        if r.search(t): return (True, f"pos:{r.pattern}")
+    # heurystyka: wystąpienie roku lub słów „dziś/teraz”
+    if re.search(r"\b20\d{2}\b", t) or re.search(r"\b(dzi[śs]|teraz)\b", t, re.I):
+        return (True, "heuristics:year/timeword")
+    return (False, "no-trigger")
+
+# ——— 2) Patch: detect_intent → OR z naszymi triggerami (bez niszczenia oryginału)
+try:
+    from . import intent_detector as _bp_id
+    if not hasattr(_bp_id, "_ORIG_DETECT_INTENT"):
+        _bp_id._ORIG_DETECT_INTENT = _bp_id.detect_intent  # zachowaj oryginał
+
+        def detect_intent(text: str):
+            res = _bp_id._ORIG_DETECT_INTENT(text)
+            try:
+                need, reason = _bp_should_web(text or "")
+                # res może być obiektem z atrybutami lub dict—obsłuż oba
+                if hasattr(res, "__dict__"):
+                    if need:
+                        setattr(res, "needs_web_search", True)
+                        setattr(res, "web_reason", reason)
+                    elif _bp_env_bool("CHAT_FORCE_WEB", False):
+                        setattr(res, "needs_web_search", True)
+                        setattr(res, "web_reason", "env-force")
+                elif isinstance(res, dict):
+                    if need or _bp_env_bool("CHAT_FORCE_WEB", False):
+                        res["needs_web_search"] = True
+                        res["web_reason"] = reason if need else "env-force"
+            except Exception as _e:
+                try: log_warning(f"[BOOST] detect_intent patch err: {_e}")
+                except: pass
+            return res
+
+        _bp_id.detect_intent = detect_intent
+        try: log_info("[BOOST] detect_intent patched (OR with trigger set).")
+        except: pass
+except Exception as _e:
+    try: log_warning(f"[BOOST] detect_intent patch failed: {_e}")
+    except: pass
+
+# ——— 3) Cache + throttling dla research_policy.smart_web_search
+CHAT_WEB_CACHE_TTL_S = _bp_env_int("CHAT_WEB_CACHE_TTL_S", 180)
+CHAT_WEB_CACHE_SIZE  = _bp_env_int("CHAT_WEB_CACHE_SIZE", 256)
+_web_cache: Dict[Tuple[str,int], Tuple[float, list]] = {}
+_web_lock = asyncio.Lock()
+
+async def _bp_sws_cached(query: str, max_results: int = 8):
+    key = (_bp_norm_key(query), int(max_results or 8))
+    now = time.time()
+    hit = _web_cache.get(key)
+    if hit and (now - hit[0]) < CHAT_WEB_CACHE_TTL_S:
+        return hit[1]
+    try:
+        from . import research_policy as _rp
+    except Exception:
+        return []
+    try:
+        if hasattr(_rp, "_SMART_WEB_SEARCH_ORIG"):
+            res = await _rp._SMART_WEB_SEARCH_ORIG(query, max_results)
+        else:
+            res = await _rp.smart_web_search(query, max_results)
+    except Exception as _e:
+        try: log_warning(f"[BOOST] smart_web_search error: {_e}")
+        except: pass
+        res = []
+    # zapisz cache & prosty LRU prune
+    _web_cache[key] = (now, (res or [])[:max_results])
+    if len(_web_cache) > CHAT_WEB_CACHE_SIZE:
+        try:
+            for _ in range(len(_web_cache) - CHAT_WEB_CACHE_SIZE):
+                _web_cache.pop(next(iter(_web_cache)))
+        except Exception:
+            _web_cache.clear()
+    return (res or [])[:max_results]
+
+try:
+    from . import research_policy as _rp
+    if not hasattr(_rp, "_SMART_WEB_SEARCH_ORIG"):
+        _rp._SMART_WEB_SEARCH_ORIG = _rp.smart_web_search
+        async def smart_web_search(query: str, max_results: int = 8):
+            async with _web_lock:
+                return await _bp_sws_cached(query, max_results)
+        _rp.smart_web_search = smart_web_search
+        try: log_info("[BOOST] research_policy.smart_web_search wrapped with cache")
+        except: pass
+except Exception as _e:
+    try: log_warning(f"[BOOST] patch smart_web_search failed: {_e}")
+    except: pass
+
+# ——— 4) Guard anty-halucynacji (opcjonalny; domyślnie ON)
+if _bp_env_bool("CHAT_INJECT_GUARD", True):
+    try:
+        from . import config as _cfg
+        guard = (
+            "Używaj WYŁĄCZNIE danych z sekcji „AKTUALNE DANE Z INTERNETU”,"
+            " gdy są dołączone. Jeśli brakuje informacji — powiedz to wprost."
+            " Nie wymyślaj dat, wyników ani cen."
+        )
+        _cfg.MORDZIX_SYSTEM_PROMPT = (_cfg.MORDZIX_SYSTEM_PROMPT or "") + "\n\n" + guard
+        try: log_info("[BOOST] Guard injected into MORDZIX_SYSTEM_PROMPT")
+        except: pass
+    except Exception as _e:
+        try: log_warning(f"[BOOST] guard inject failed: {_e}")
+        except: pass
+
+# ——— 5) Ulepszone formatowanie wyników tooli (bez niszczenia oryginału)
+try:
+    _BP_ORIG_FORMAT = _format_tool_result  # zachowaj referencję, jeśli istnieje
+except NameError:
+    _BP_ORIG_FORMAT = None
+
+def _bp_coalesce(*vals, default=""):
+    for v in vals:
+        if v not in (None, "", []): return v
+    return default
+
+def _bp_render_programmer(endpoint: str, data: Dict, user_message: str) -> str:
+    # /programista/* — domknięcia bloków, błąd itd.
+    if "/programista/execute" in endpoint:
+        out = _bp_coalesce(data.get("output"), data.get("result"), data.get("stdout"), "Brak wyniku")
+        err = _bp_coalesce(data.get("error"), data.get("stderr"), default="")
+        s = f"💻 WYNIK WYKONANIA:\n\n```\n{str(out)[:4000]}\n```"
+        if err:
+            s += f"\n**Błąd:** {str(err)[:1000]}"
+        return s
+    if "/programista/analyze" in endpoint or "/programista/explain" in endpoint:
+        analysis = _bp_coalesce(data.get("analysis"), data.get("explanation"), data.get("result"), "Brak analizy")
+        return f"🔍 ANALIZA KODU:\n\n{analysis}"
+    if "/programista/debug" in endpoint:
+        issue = _bp_coalesce(data.get("issue"), data.get("problem"), "?")
+        fix   = _bp_coalesce(data.get("solution"), data.get("fix"), "?")
+        fixed = _bp_coalesce(data.get("fixed_code"), "")
+        s = f"🐛 DEBUGOWANIE:\n\n**Problem:** {issue}\n**Rozwiązanie:** {fix}"
+        if fixed:
+            s += f"\n\n**Poprawiony kod:**\n```\n{fixed[:4000]}\n```"
+        return s
+    if "/programista/generate" in endpoint:
+        lang = _bp_coalesce(data.get("language"), "")
+        code = _bp_coalesce(data.get("code"), data.get("result"), "Brak kodu")
+        header = f"```{lang}\n" if lang else "```"
+        return f"💻 WYGENEROWANY KOD:\n\n{header}{code[:4000]}\n```"
+    return ""
+
+def _bp_render_errorish(data: Dict) -> str:
+    err = _bp_coalesce(data.get("error"), data.get("detail"), data.get("message"))
+    if err:
+        return f"⚠️ Błąd narzędzia: {str(err)[:1200]}"
+    return ""
+
+def _bp_render_json(data: Dict) -> str:
+    try:
+        import json as _json
+        return _json.dumps(data, ensure_ascii=False, indent=2)[:1200]
+    except Exception:
+        return str(data)[:1200]
+
+def _bp_format_tool_result(endpoint: str, data: Dict, user_message: str = "") -> str:
+    # Najpierw spróbuj oryginał, jeśli jest
+    try:
+        if _BP_ORIG_FORMAT:
+            base = _BP_ORIG_FORMAT(endpoint, data, user_message)
+            if isinstance(base, str) and base.strip():
+                return base
+    except Exception as _e:
+        try: log_warning(f"[BOOST] original _format_tool_result failed: {_e}")
+        except: pass
+    # Nasze dopalenia — głównie sekcja „programista/*”
+    prg = _bp_render_programmer(endpoint, data, user_message)
+    if prg: return prg
+    errish = _bp_render_errorish(data)
+    if errish: return errish
+    # Fallback: ogólny wynik/tekst lub JSON
+    txt = _bp_coalesce(data.get("result"), data.get("content"), data.get("data"),
+                       data.get("response"), data.get("output"), data.get("text"))
+    if txt:
+        return f"✅ **Wynik:**\n\n{str(txt)[:1500]}"
+    return _bp_render_json(data)
+
+# Nadpisanie referencji na naszą ulepszoną wersję (append-only override)
+try:
+    _format_tool_result = _bp_format_tool_result
+    try: log_info("[BOOST] _format_tool_result extended (append override)")
+    except: pass
+except Exception as _e:
+    try: log_warning(f"[BOOST] _format_tool_result override failed: {_e}")
+    except: pass
+
+# ——— 6) Telemetria cache
+def _bp_cache_stats() -> Dict[str,int]:
+    try:
+        return {"entries": len(_web_cache), "ttl": CHAT_WEB_CACHE_TTL_S, "limit": CHAT_WEB_CACHE_SIZE}
+    except Exception:
+        return {"entries": 0, "ttl": CHAT_WEB_CACHE_TTL_S, "limit": CHAT_WEB_CACHE_SIZE}
+
+try: log_info(f"[BOOST] ready; web_cache={_bp_cache_stats()}")
+except: pass
+# ────────────────────────────────────────────────────────────────────────────────

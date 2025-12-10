@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  build-test-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Cache pip
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/pip
+          key: ${{ runner.os }}-pip-${{ hashFiles('**/requirements*.txt') }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -r requirements-dev.txt
+
+      - name: Lint (ruff)
+        run: |
+          ruff check .
+
+      - name: Format check (black)
+        run: |
+          black --check .
+
+      - name: Tests (pytest)
+        env:
+          AUTH_TOKEN: test-token
+          CORS_ORIGINS: http://localhost:5173
+        run: |
+          pytest -q
+
+      - name: Build Docker image
+        run: |
+          docker build -t mordzix-ai:ci .
+
+
+      - name: Generate Python licenses
+        run: |
+          pip install pip-licenses
+          mkdir -p docs
+          pip-licenses --format=markdown --with-authors --with-urls > docs/THIRD_PARTY_LICENSES_PY.md
+
+      - name: Generate Node licenses
+        working-directory: ./frontend
+        run: |
+          npm install --no-audit --no-fund
+          npx license-checker --production --json > ../docs/THIRD_PARTY_LICENSES_NODE.json
+
+      - name: Upload license artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: licenses
+          path: docs/**

@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mordzix AI - Negocjator Długów</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤝</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/styles.css">
+    <style>
+        html, body { overflow-y: auto !important; height: auto !important; }
+        
+        .neg-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            padding-bottom: 100px;
+        }
+        
+        .neg-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .neg-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            box-shadow: 0 20px 40px rgba(245, 158, 11, 0.3);
+        }
+        
+        .neg-header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        
+        .neg-header p {
+            color: var(--text-muted);
+        }
+        
+        .unique-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            border-radius: 100px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 12px;
+        }
+        
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        
+        .tool-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            cursor: pointer;
+            transition: all var(--transition);
+        }
+        
+        .tool-card:hover {
+            border-color: #f59e0b;
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+        
+        .tool-card.active {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.05);
+        }
+        
+        .tool-icon {
+            width: 48px;
+            height: 48px;
+            background: rgba(245, 158, 11, 0.1);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        
+        .tool-card h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .tool-card p {
+            color: var(--text-muted);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .form-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-bottom: 24px;
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+        }
+        
+        .form-section h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            margin-bottom: 24px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .form-group label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 12px 14px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #f59e0b;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 0;
+        }
+        
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #f59e0b;
+        }
+        
+        .submit-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #f59e0b, #ef4444);
+            border: none;
+            border-radius: var(--radius-md);
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 24px;
+            transition: all var(--transition);
+        }
+        
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(245, 158, 11, 0.4);
+        }
+        
+        /* Results */
+        .results-section {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 32px;
+            margin-top: 24px;
+            display: none;
+        }
+        
+        .results-section.active {
+            display: block;
+        }
+        
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .result-status {
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .result-status.przedawniony {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        
+        .result-status.aktywny {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+        }
+        
+        .result-status.blisko {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        
+        .result-card {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .result-card .label {
+            font-size: 12px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+        
+        .result-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #f59e0b;
+        }
+        
+        .result-card .value.success {
+            color: #22c55e;
+        }
+        
+        .arguments-list {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .arguments-list h4 {
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+        
+        .arguments-list li {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .arguments-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .strategy-card {
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            padding: 20px;
+            margin-bottom: 12px;
+        }
+        
+        .strategy-card h4 {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .strategy-card p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        
+        .strategy-card .risk {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 100px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .strategy-card .risk.low {
+            background: rgba(34, 197, 94, 0.1);
+            color: #22c55e;
+        }
+        
+        .strategy-card .risk.medium {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+        
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+        
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+        
+        /* Chance meter */
+        .chance-meter {
+            height: 20px;
+            background: var(--bg-tertiary);
+            border-radius: 100px;
+            overflow: hidden;
+            margin: 16px 0;
+        }
+        
+        .chance-fill {
+            height: 100%;
+            border-radius: 100px;
+            transition: width 0.5s ease;
+        }
+        
+        .chance-fill.high { background: linear-gradient(90deg, #22c55e, #16a34a); }
+        .chance-fill.medium { background: linear-gradient(90deg, #f59e0b, #eab308); }
+        .chance-fill.low { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    </style>
+</head>
+<body>
+    <div class="neg-container">
+        <a href="/" class="back-link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+            Powrót do czatu
+        </a>
+        
+        <header class="neg-header">
+            <div class="neg-logo">🤝</div>
+            <h1>AI Negocjator Długów</h1>
+            <p>Inteligentny asystent do negocjacji z wierzycielami</p>
+            <div class="unique-badge">
+                ✨ UNIKALNA FUNKCJA - Tylko w Mordzix AI
+            </div>
+        </header>
+        
+        <!-- Tools Grid -->
+        <div class="tools-grid">
+            <div class="tool-card" onclick="showTool('przedawnienie')">
+                <div class="tool-icon">⏰</div>
+                <h3>Sprawdź przedawnienie</h3>
+                <p>Sprawdź czy Twój dług jest przedawniony i czy musisz go spłacać</p>
+            </div>
+            
+            <div class="tool-card" onclick="showTool('ugoda')">
+                <div class="tool-icon">💰</div>
+                <h3>Propozycja ugody</h3>
+                <p>Wygeneruj optymalną propozycję ugody z wierzycielem</p>
+            </div>
+            
+            <div class="tool-card" onclick="showTool('szanse')">
+                <div class="tool-icon">📊</div>
+                <h3>Ocena szans</h3>
+                <p>Oceń szanse na wygraną sprawę sądową</p>
+            </div>
+            
+            <div class="tool-card" onclick="showTool('koszty')">
+                <div class="tool-icon">💸</div>
+                <h3>Kalkulator kosztów</h3>
+                <p>Oblicz koszty postępowania sądowego</p>
+            </div>
+        </div>
+        
+        <!-- Przedawnienie Form -->
+        <div class="form-section" id="form-przedawnienie">
+            <h2>⏰ Sprawdź przedawnienie długu</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Typ długu</label>
+                    <select id="typ_dlugu">
+                        <option value="kredyt_bankowy">Kredyt bankowy</option>
+                        <option value="pozyczka">Pożyczka</option>
+                        <option value="karta_kredytowa">Karta kredytowa</option>
+                        <option value="czynsz">Czynsz</option>
+                        <option value="media">Media (prąd, gaz, woda)</option>
+                        <option value="telekomunikacja">Telefon/Internet</option>
+                        <option value="alimenty">Alimenty</option>
+                        <option value="mandat">Mandat</option>
+                        <option value="podatek">Podatek</option>
+                        <option value="skladki_zus">Składki ZUS</option>
+                        <option value="faktura_b2b">Faktura B2B</option>
+                        <option value="inne">Inne</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Kwota główna (zł)</label>
+                    <input type="number" id="kwota_glowna" placeholder="np. 5000">
+                </div>
+                <div class="form-group">
+                    <label>Kwota odsetek (zł)</label>
+                    <input type="number" id="kwota_odsetek" placeholder="np. 1500" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Data wymagalności</label>
+                    <input type="date" id="data_wymagalnosci">
+                </div>
+                <div class="form-group">
+                    <label>Status wierzyciela</label>
+                    <select id="status_wierzyciela">
+                        <option value="pierwotny">Pierwotny wierzyciel (bank, firma)</option>
+                        <option value="windykacja">Firma windykacyjna</option>
+                        <option value="fundusz">Fundusz sekurytyzacyjny</option>
+                        <option value="komornik">Egzekucja komornicza</option>
+                    </select>
+                </div>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="czy_nakaz">
+                <label for="czy_nakaz">Wydano nakaz zapłaty</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="czy_klauzula">
+                <label for="czy_klauzula">Nadano klauzulę wykonalności</label>
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="czy_egzekucja">
+                <label for="czy_egzekucja">Trwa egzekucja komornicza</label>
+            </div>
+            <button class="submit-btn" onclick="sprawdzPrzedawnienie()">
+                🔍 Sprawdź przedawnienie
+            </button>
+        </div>
+        
+        <!-- Ugoda Form -->
+        <div class="form-section" id="form-ugoda">
+            <h2>💰 Generuj propozycję ugody</h2>
+            <p style="color: var(--text-muted); margin-bottom: 20px;">
+                Uzupełnij dane z poprzedniego formularza (przedawnienie), a następnie opisz swoją sytuację.
+            </p>
+            <div class="form-group">
+                <label>Twoja sytuacja finansowa</label>
+                <select id="sytuacja_finansowa">
+                    <option value="trudna">Trudna (niskie dochody, długi)</option>
+                    <option value="srednia">Średnia (stabilne, ale bez oszczędności)</option>
+                    <option value="dobra">Dobra (stabilne dochody, oszczędności)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Ile możesz zapłacić jednorazowo? (opcjonalne)</label>
+                <input type="number" id="mozliwa_jednorazowa" placeholder="np. 2000">
+            </div>
+            <div class="form-group">
+                <label>Ile możesz płacić miesięcznie? (opcjonalne)</label>
+                <input type="number" id="mozliwa_rata" placeholder="np. 300">
+            </div>
+            <button class="submit-btn" onclick="generujUgode()">
+                💰 Generuj propozycję ugody
+            </button>
+        </div>
+        
+        <!-- Szanse Form -->
+        <div class="form-section" id="form-szanse">
+            <h2>📊 Oceń szanse na wygraną</h2>
+            <div class="form-group">
+                <label>Typ sprawy</label>
+                <input type="text" id="typ_sprawy" placeholder="np. przedawnienie długu, wadliwy nakaz">
+            </div>
+            <div class="form-group">
+                <label>Opis sprawy</label>
+                <textarea id="opis_sprawy" rows="4" placeholder="Opisz szczegóły sprawy..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Posiadane dowody (oddzielone przecinkami)</label>
+                <input type="text" id="posiadane_dowody" placeholder="np. potwierdzenie przelewu, korespondencja, umowa">
+            </div>
+            <div class="checkbox-group">
+                <input type="checkbox" id="czy_reprezentowany">
+                <label for="czy_reprezentowany">Mam adwokata/radcę prawnego</label>
+            </div>
+            <button class="submit-btn" onclick="ocenSzanse()">
+                📊 Oceń szanse
+            </button>
+        </div>
+        
+        <!-- Koszty Form -->
+        <div class="form-section" id="form-koszty">
+            <h2>💸 Kalkulator kosztów sądowych</h2>
+            <div class="form-group">
+                <label>Wartość przedmiotu sporu (zł)</label>
+                <input type="number" id="wartosc_sporu" placeholder="np. 15000">
+            </div>
+            <button class="submit-btn" onclick="obliczKoszty()">
+                💸 Oblicz koszty
+            </button>
+        </div>
+        
+        <!-- Results -->
+        <div class="results-section" id="results">
+            <div id="results-content">
+                <!-- Results will be inserted here -->
+            </div>
+        </div>
+    </div>
+    
+    <script src="/js/api.js"></script>
+    <script>
+        const token = localStorage.getItem('mordzix_token') || 'ssjjMijaja6969';
+        
+        function showTool(tool) {
+            document.querySelectorAll('.tool-card').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.form-section').forEach(f => f.classList.remove('active'));
+            document.getElementById('results').classList.remove('active');
+            
+            event.currentTarget.classList.add('active');
+            document.getElementById('form-' + tool).classList.add('active');
+        }
+        
+        async function sprawdzPrzedawnienie() {
+            const data = {
+                typ_dlugu: document.getElementById('typ_dlugu').value,
+                kwota_glowna: parseFloat(document.getElementById('kwota_glowna').value) || 0,
+                kwota_odsetek: parseFloat(document.getElementById('kwota_odsetek').value) || 0,
+                kwota_kosztow: 0,
+                data_wymagalnosci: document.getElementById('data_wymagalnosci').value,
+                status_wierzyciela: document.getElementById('status_wierzyciela').value,
+                czy_nakaz_zaplaty: document.getElementById('czy_nakaz').checked,
+                czy_klauzula_wykonalnosci: document.getElementById('czy_klauzula').checked,
+                czy_egzekucja: document.getElementById('czy_egzekucja').checked
+            };
+            
+            try {
+                const res = await fetch('/api/negocjator/sprawdz-przedawnienie?token=' + token, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.ok) {
+                    showPrzedawnienieResults(result.przedawnienie);
+                }
+            } catch (e) {
+                alert('Błąd: ' + e.message);
+            }
+        }
+        
+        function showPrzedawnienieResults(p) {
+            const statusClass = p.czy_przedawniony ? 'przedawniony' : 
+                               (p.dni_do_przedawnienia < 180 ? 'blisko' : 'aktywny');
+            const statusText = p.czy_przedawniony ? '✅ PRZEDAWNIONY' : 
+                              (p.dni_do_przedawnienia < 180 ? '⚠️ BLISKO PRZEDAWNIENIA' : '❌ AKTYWNY');
+            
+            let html = `
+                <div class="result-header">
+                    <h3>Wynik analizy przedawnienia</h3>
+                    <span class="result-status ${statusClass}">${statusText}</span>
+                </div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="label">Data przedawnienia</div>
+                        <div class="value">${p.data_przedawnienia}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Dni do przedawnienia</div>
+                        <div class="value ${p.czy_przedawniony ? 'success' : ''}">${p.czy_przedawniony ? 'MINĘŁO' : p.dni_do_przedawnienia}</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Termin przedawnienia</div>
+                        <div class="value">${p.termin_lat} lat</div>
+                    </div>
+                </div>
+                <div class="arguments-list">
+                    <h4>📋 Uwagi</h4>
+                    <ul>
+                        ${p.uwagi.map(u => `<li>${u}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="strategy-card">
+                    <h4>💡 Rekomendacja</h4>
+                    <p>${p.rekomendacja}</p>
+                </div>
+            `;
+            
+            document.getElementById('results-content').innerHTML = html;
+            document.getElementById('results').classList.add('active');
+        }
+        
+        async function generujUgode() {
+            const data = {
+                dlug: {
+                    typ_dlugu: document.getElementById('typ_dlugu').value,
+                    kwota_glowna: parseFloat(document.getElementById('kwota_glowna').value) || 0,
+                    kwota_odsetek: parseFloat(document.getElementById('kwota_odsetek').value) || 0,
+                    kwota_kosztow: 0,
+                    data_wymagalnosci: document.getElementById('data_wymagalnosci').value,
+                    status_wierzyciela: document.getElementById('status_wierzyciela').value,
+                    czy_nakaz_zaplaty: document.getElementById('czy_nakaz').checked,
+                    czy_klauzula_wykonalnosci: document.getElementById('czy_klauzula').checked,
+                    czy_egzekucja: document.getElementById('czy_egzekucja').checked
+                },
+                sytuacja_finansowa: document.getElementById('sytuacja_finansowa').value
+            };
+            
+            try {
+                const res = await fetch('/api/negocjator/propozycja-ugody?token=' + token, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.ok) {
+                    showUgodaResults(result.ugoda);
+                }
+            } catch (e) {
+                alert('Błąd: ' + e.message);
+            }
+        }
+        
+        function showUgodaResults(u) {
+            let html = `
+                <div class="result-header">
+                    <h3>Propozycje ugody</h3>
+                    <span class="result-status ${u.status_przedawnienia === 'PRZEDAWNIONY' ? 'przedawniony' : 'aktywny'}">
+                        ${u.status_przedawnienia}
+                    </span>
+                </div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="label">Całkowity dług</div>
+                        <div class="value">${u.kwota_calkowita.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Optymalna propozycja</div>
+                        <div class="value success">${u.propozycje.optymalna_jednorazowa.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Możliwa oszczędność</div>
+                        <div class="value success">${u.propozycje.procent_oszczednosci_min}% - ${u.propozycje.procent_oszczednosci_max}%</div>
+                    </div>
+                </div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="label">Rata 12 mies.</div>
+                        <div class="value">${u.raty.rata_12_miesiecy.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Rata 24 mies.</div>
+                        <div class="value">${u.raty.rata_24_miesiecy.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Rata 36 mies.</div>
+                        <div class="value">${u.raty.rata_36_miesiecy.toLocaleString()} zł</div>
+                    </div>
+                </div>
+                <div class="arguments-list">
+                    <h4>💬 Argumenty do negocjacji</h4>
+                    <ul>
+                        ${u.argumenty_negocjacyjne.map(a => `<li>${a}</li>`).join('')}
+                    </ul>
+                </div>
+                <h4 style="margin: 24px 0 16px;">📋 Strategie negocjacyjne</h4>
+                ${u.strategia.map(s => `
+                    <div class="strategy-card">
+                        <h4>${s.nazwa}</h4>
+                        <p>${s.opis}</p>
+                        <span class="risk ${s.ryzyko === 'niskie' ? 'low' : 'medium'}">Ryzyko: ${s.ryzyko}</span>
+                        <p style="margin-top: 8px; font-style: italic;">${s.rekomendacja}</p>
+                    </div>
+                `).join('')}
+            `;
+            
+            document.getElementById('results-content').innerHTML = html;
+            document.getElementById('results').classList.add('active');
+        }
+        
+        async function ocenSzanse() {
+            const data = {
+                typ_sprawy: document.getElementById('typ_sprawy').value,
+                opis_sprawy: document.getElementById('opis_sprawy').value,
+                posiadane_dowody: document.getElementById('posiadane_dowody').value.split(',').map(d => d.trim()).filter(d => d),
+                czy_reprezentowany: document.getElementById('czy_reprezentowany').checked
+            };
+            
+            try {
+                const res = await fetch('/api/negocjator/ocen-szanse?token=' + token, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                
+                if (result.ok) {
+                    showSzanseResults(result.ocena);
+                }
+            } catch (e) {
+                alert('Błąd: ' + e.message);
+            }
+        }
+        
+        function showSzanseResults(o) {
+            const fillClass = o.szanse_procent >= 50 ? (o.szanse_procent >= 75 ? 'high' : 'medium') : 'low';
+            
+            let html = `
+                <div class="result-header">
+                    <h3>Ocena szans na wygraną</h3>
+                    <span class="result-status ${o.szanse_procent >= 50 ? 'przedawniony' : 'aktywny'}">
+                        ${o.kolor} ${o.ocena}
+                    </span>
+                </div>
+                <div class="result-card" style="text-align: center; margin-bottom: 24px;">
+                    <div class="label">Szanse na wygraną</div>
+                    <div class="value" style="font-size: 48px;">${o.szanse_procent}%</div>
+                    <div class="chance-meter">
+                        <div class="chance-fill ${fillClass}" style="width: ${o.szanse_procent}%"></div>
+                    </div>
+                </div>
+                <div class="arguments-list">
+                    <h4>📊 Czynniki wpływające na ocenę</h4>
+                    <ul>
+                        ${o.czynniki.map(c => `<li><strong>${c.czynnik}</strong> (${c.wplyw}): ${c.opis}</li>`).join('')}
+                    </ul>
+                </div>
+                <div class="strategy-card">
+                    <h4>💡 Rekomendacja</h4>
+                    <p>${o.rekomendacja}</p>
+                </div>
+            `;
+            
+            document.getElementById('results-content').innerHTML = html;
+            document.getElementById('results').classList.add('active');
+        }
+        
+        async function obliczKoszty() {
+            const wartosc = parseFloat(document.getElementById('wartosc_sporu').value) || 0;
+            
+            try {
+                const res = await fetch(`/api/negocjator/koszty-postepowania?wartosc_sporu=${wartosc}&token=${token}`, {
+                    method: 'POST'
+                });
+                const result = await res.json();
+                
+                if (result.ok) {
+                    showKosztyResults(result.koszty);
+                }
+            } catch (e) {
+                alert('Błąd: ' + e.message);
+            }
+        }
+        
+        function showKosztyResults(k) {
+            let html = `
+                <div class="result-header">
+                    <h3>Koszty postępowania sądowego</h3>
+                </div>
+                <div class="result-grid">
+                    <div class="result-card">
+                        <div class="label">Wartość sporu</div>
+                        <div class="value">${k.wartosc_sporu.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Opłata sądowa</div>
+                        <div class="value">${k.koszty.oplata_sadowa.toLocaleString()} zł</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="label">Koszty zastępstwa</div>
+                        <div class="value">${k.koszty.koszty_zastepstwa.toLocaleString()} zł</div>
+                    </div>
+                </div>
+                <div class="result-card" style="margin-top: 16px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3);">
+                    <div class="label">⚠️ PRZY PRZEGRANEJ ZAPŁACISZ</div>
+                    <div class="value" style="color: #ef4444;">${k.koszty.suma_przy_przegranej.toLocaleString()} zł</div>
+                </div>
+                <div class="strategy-card" style="margin-top: 20px;">
+                    <h4>⚠️ ${k.ostrzezenie}</h4>
+                    <p>${k.porada}</p>
+                </div>
+            `;
+            
+            document.getElementById('results-content').innerHTML = html;
+            document.getElementById('results').classList.add('active');
+        }
+    </script>
+</body>
+</html>
